@@ -5,9 +5,10 @@
     "slug": "guru-trades-alerts",
     "name": "Guru Trades Alerts",
     "summary": "Get a Telegram message when famous investors or members of Congress buy or sell stocks.",
-    "description": "Watches the SEC 13F filings of investors like Bill Ackman, Seth Klarman and Stanley Druckenmiller, plus the stock trade reports that members of the US House must file. When something new shows up, you get a short Telegram message saying who bought or sold what. You pick the investors and politicians to follow.",
-    "link": "https://github.com/Tiny-Investment-Tools/guru-trades",
-    "link_label": "Get the code on GitHub",
+    "description": "Watches the SEC 13F filings of investors like Bill Ackman, Seth Klarman and Stanley Druckenmiller, plus the stock trade reports that members of the US House must file. When something new shows up, it posts a short message to a free Telegram channel saying who bought or sold what. Want to pick your own investors and politicians? Copy the code and run your own.",
+    "link": "https://t.me/GuruTradeAlerts",
+    "link_label": "Join the free Telegram channel",
+    "code_link": "https://github.com/Tiny-Investment-Tools/guru-trades",
     "planned_update": "Add US Senate trades, so you hear about both houses of Congress.",
     "stack": [
       "Python 3.12 (standard library, plus pypdf to read PDF reports)",

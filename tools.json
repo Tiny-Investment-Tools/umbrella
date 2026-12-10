@@ -10,17 +10,17 @@
     "link_label": "Get the code on GitHub",
     "stack": [
       "Python 3.12 (standard library, plus pypdf to read PDF reports)",
-      "GitHub Actions, run on a schedule every hour",
+      "GitHub Actions, run on a schedule every 5 minutes",
       "SEC EDGAR 13F filings (free public data)",
       "US House Clerk financial disclosure reports (free public data)",
       "Telegram Bot API for the alerts"
     ],
     "build_cost": "$0 (built with a Claude Pro subscription I already had)",
-    "running_cost": "$0 a month (about 720 of GitHub's 2,000 free Actions minutes)",
-    "prompt": "Build me a Python script, using only the standard library, that checks the SEC EDGAR 13F filings for a list of investors (name and CIK in a JSON file) and sends me a Telegram message listing what each one bought and sold since their previous filing. Save which filings it has already seen in a state.json file so I only hear about new ones. Then add a GitHub Actions workflow that runs it every hour for free, reads the Telegram token and chat ID from repository secrets, and commits state.json back to the repo.",
+    "running_cost": "$0 a month (GitHub Actions is free and unlimited for public repos)",
+    "prompt": "Build me a Python script, using only the standard library, that checks the SEC EDGAR 13F filings for a list of investors (name and CIK in a JSON file) and sends me a Telegram message listing what each one bought and sold since their previous filing. Save which filings it has already seen in a state.json file so I only hear about new ones. Then add a GitHub Actions workflow that runs it every 5 minutes, reads the Telegram token and chat ID from repository secrets, and commits state.json back to the repo.",
     "advice": [
       "Start with free public data. The SEC and the House Clerk publish everything you need, and nobody can take an API key away from you.",
-      "GitHub Actions is a free server for anything that runs on a schedule. Avoid running on the hour, when GitHub is busiest.",
+      "GitHub Actions is a free server for anything that runs on a schedule. Make the repo public: public repos get unlimited free minutes, so you can check every 5 minutes, the fastest GitHub allows, instead of rationing private-repo minutes. Keep tokens in repository secrets so nothing private shows.",
       "The SEC blocks requests without a contact email in the User-Agent header. Set it before you debug anything else.",
       "13F filings arrive once a quarter, up to 45 days late. Congress trades come all year, so they keep the alerts interesting in between."
     ]

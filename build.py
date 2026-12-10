@@ -17,7 +17,7 @@ import urllib.parse
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "public")
 REQUIRED = ["day", "date", "slug", "name", "summary", "description", "link",
-            "stack", "build_cost", "running_cost", "prompt", "advice"]
+            "planned_update", "stack", "build_cost", "running_cost", "prompt", "advice"]
 
 
 def e(s):
@@ -149,7 +149,7 @@ def home(site, tools):
         rows.append(f"""<tr>
 <td class="num">{t['day']}</td>
 <td class="date">{e(nice_date(t['date']))}</td>
-<td><a href="tools/{e(t['slug'])}/index.html">{e(t['name'])}</a><br><span class="small">{e(t['summary'])}</span></td>
+<td><a href="tools/{e(t['slug'])}/index.html">{e(t['name'])}</a><br><span class="small">{e(t['summary'])}<br><i>First planned update:</i> {e(t['planned_update'])}</span></td>
 </tr>""")
     next_day = shipped + 1
     if next_day <= total:
@@ -189,6 +189,7 @@ def home(site, tools):
 <li><b>What it cost</b> to build, and what it costs to keep running.</li>
 <li><b>A starter prompt</b> you can paste into an AI coding assistant to build your own version.</li>
 <li><b>Advice</b> I picked up while building it.</li>
+<li><b>The first planned update</b>, so you know where it is heading.</li>
 </ul>
 <p>{follow + " to see each new tool the day it comes out." if follow else "New tools appear here every day."}</p>"""
     return page(site, site["name"], body)
@@ -224,6 +225,9 @@ def tool_page(site, tools, i):
 <p class="tagline">{e(t['summary'])}</p>
 <p>{e(t['description'])}</p>
 <p class="cta"><a href="{e(t['link'])}">{e(link_label)}</a> (free)</p>
+
+<h2>First planned update</h2>
+<p>{e(t['planned_update'])}</p>
 
 <h2>Tech stack</h2>
 <ul>

@@ -8,6 +8,7 @@
     "description": "Watches the SEC 13F filings of investors like Bill Ackman, Seth Klarman and Stanley Druckenmiller, plus the stock trade reports that members of the US House must file. When something new shows up, you get a short Telegram message saying who bought or sold what. You pick the investors and politicians to follow.",
     "link": "https://github.com/Tiny-Investment-Tools/guru-trades",
     "link_label": "Get the code on GitHub",
+    "planned_update": "Add US Senate trades, so you hear about both houses of Congress.",
     "stack": [
       "Python 3.12 (standard library, plus pypdf to read PDF reports)",
       "GitHub Actions, run on a schedule every 5 minutes",

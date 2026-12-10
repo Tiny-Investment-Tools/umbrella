@@ -9,7 +9,9 @@ day, starting 10 Dec 2026. Plain HTML on purpose.
 2. Change the fields:
    - `day`: the next number. `date`: that day's date (`YYYY-MM-DD`).
    - `slug`: the web address for the tool page, lowercase with dashes,
-     e.g. `guru-trades-alerts` becomes `/tools/guru-trades-alerts/`.
+     e.g. `guru-trade-alerts` becomes `/tools/guru-trade-alerts/`.
+     If you ever rename a slug, put the old one in `old_slugs` so old links
+     still work.
    - `name`, `summary` (one line), `description` (a short paragraph).
    - `link` and `link_label`: where people get the tool.
    - `x_post_url` (optional): the link to that day's launch post on X. Add it

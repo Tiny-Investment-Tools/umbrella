@@ -2,8 +2,11 @@
   {
     "day": 1,
     "date": "2026-12-10",
-    "slug": "guru-trades-alerts",
-    "name": "Guru Trades Alerts",
+    "slug": "guru-trade-alerts",
+    "old_slugs": [
+      "guru-trades-alerts"
+    ],
+    "name": "Guru Trade Alerts",
     "summary": "Get a Telegram message when famous investors or members of Congress buy or sell stocks.",
     "description": "Watches the SEC 13F filings of investors like Bill Ackman, Seth Klarman and Stanley Druckenmiller, plus the stock trade reports that members of the US House must file. When something new shows up, it posts a short message to a free Telegram channel saying who bought or sold what. Want to pick your own investors and politicians? Copy the code and run your own.",
     "link": "https://t.me/GuruTradeAlerts",

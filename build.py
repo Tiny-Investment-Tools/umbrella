@@ -270,6 +270,25 @@ document.getElementById("copy").addEventListener("click", function () {{
                 path=f"tools/{t['slug']}/")
 
 
+def redirect(site, t):
+    """A page at a tool's old address that sends visitors to the new one."""
+    target = f"../{t['slug']}/index.html"
+    base = (site.get("base_url") or "").rstrip("/")
+    canonical = f'<link rel="canonical" href="{e(base)}/tools/{e(t["slug"])}/">\n' if base else ""
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{e(t['name'])}</title>
+<meta http-equiv="refresh" content="0; url={e(target)}">
+{canonical}</head>
+<body>
+<p>This page moved to <a href="{e(target)}">{e(t['name'])}</a>.</p>
+</body>
+</html>
+"""
+
+
 def feed(site, tools):
     base = (site.get("base_url") or "").rstrip("/")
     items = []
@@ -312,6 +331,8 @@ def main():
     write("index.html", home(site, tools))
     for i, t in enumerate(tools):
         write(f"tools/{t['slug']}/index.html", tool_page(site, tools, i))
+        for old in t.get("old_slugs", []):
+            write(f"tools/{old}/index.html", redirect(site, t))
     write("feed.xml", feed(site, tools))
     host = urllib.parse.urlparse(site.get("base_url") or "").hostname
     if host:

@@ -1,0 +1,28 @@
+[
+  {
+    "day": 1,
+    "date": "2026-12-10",
+    "slug": "guru-trades-alerts",
+    "name": "Guru Trades Alerts",
+    "summary": "Get a Telegram message when famous investors or members of Congress buy or sell stocks.",
+    "description": "Watches the SEC 13F filings of investors like Warren Buffett, Bill Ackman and Seth Klarman, plus the stock trade reports that members of the US House must file. When something new shows up, you get a short Telegram message saying who bought or sold what. You pick the investors and politicians to follow.",
+    "link": "https://github.com/Tiny-Investment-Tools/guru-trades",
+    "link_label": "Get the code on GitHub",
+    "stack": [
+      "Python 3.12 (standard library, plus pypdf to read PDF reports)",
+      "GitHub Actions, run on a schedule every hour",
+      "SEC EDGAR 13F filings (free public data)",
+      "US House Clerk financial disclosure reports (free public data)",
+      "Telegram Bot API for the alerts"
+    ],
+    "build_cost": "TBD",
+    "running_cost": "$0 a month (about 720 of GitHub's 2,000 free Actions minutes)",
+    "prompt": "Build me a Python script, using only the standard library, that checks the SEC EDGAR 13F filings for a list of investors (name and CIK in a JSON file) and sends me a Telegram message listing what each one bought and sold since their previous filing. Save which filings it has already seen in a state.json file so I only hear about new ones. Then add a GitHub Actions workflow that runs it every hour for free, reads the Telegram token and chat ID from repository secrets, and commits state.json back to the repo.",
+    "advice": [
+      "Start with free public data. The SEC and the House Clerk publish everything you need, and nobody can take an API key away from you.",
+      "GitHub Actions is a free server for anything that runs on a schedule. Avoid running on the hour, when GitHub is busiest.",
+      "The SEC blocks requests without a contact email in the User-Agent header. Set it before you debug anything else.",
+      "13F filings arrive once a quarter, up to 45 days late. Congress trades come all year, so they keep the alerts interesting in between."
+    ]
+  }
+]

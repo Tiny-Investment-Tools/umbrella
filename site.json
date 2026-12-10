@@ -1,0 +1,9 @@
+{
+  "_help": "Site-wide settings. Change the name here and it changes everywhere.",
+  "name": "Tiny Investment Tools",
+  "tagline": "One free tool for finance geeks, every day, for 365 days.",
+  "start_date": "2026-12-10",
+  "total_days": 365,
+  "x_handle": "",
+  "base_url": ""
+}

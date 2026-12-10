@@ -1,0 +1,46 @@
+# Tiny Investment Tools
+
+The home page for the 365-day challenge: one free tool for finance geeks, every
+day, starting 10 Dec 2026. Plain HTML on purpose.
+
+## Add today's tool
+
+1. Copy the last entry in `tools.json` and paste it at the end of the list.
+2. Change the fields:
+   - `day`: the next number. `date`: that day's date (`YYYY-MM-DD`).
+   - `slug`: the web address for the tool page, lowercase with dashes,
+     e.g. `guru-trades-alerts` becomes `/tools/guru-trades-alerts/`.
+   - `name`, `summary` (one line), `description` (a short paragraph).
+   - `link` and `link_label`: where people get the tool.
+   - `stack`: a list, one item per technology.
+   - `build_cost` and `running_cost`: plain text, e.g. `"$4 in API credits"`.
+   - `prompt`: the starter prompt people can copy.
+   - `advice`: a list, one tip per item.
+3. Run `python3 build.py`. It tells you in plain words if anything is
+   missing or the day and date don't line up.
+
+The home page list, the day counter, the "coming next" row, the tool page
+and the RSS feed all update from that one entry.
+
+## Change the name, X account or domain
+
+Edit `site.json`:
+
+- `name`: e.g. switch to `"Tiny Finance Tools"`.
+- `x_handle`: your X username without the @. Once set, a "Follow along on X"
+  link appears on every page.
+- `base_url`: e.g. `"https://tinyinvestmenttools.com"` once you have the
+  domain. It makes share links and the RSS feed use full addresses.
+
+## Preview and publish
+
+```
+python3 build.py
+python3 -m http.server -d public 8000
+```
+
+Then open http://localhost:8000. Only Python 3 is needed, nothing to install.
+
+To publish, upload the `public/` folder to any static host. On Netlify,
+Cloudflare Pages or Vercel, set the build command to `python3 build.py` and the
+output folder to `public`.

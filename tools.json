@@ -5,7 +5,7 @@
     "slug": "guru-trades-alerts",
     "name": "Guru Trades Alerts",
     "summary": "Get a Telegram message when famous investors or members of Congress buy or sell stocks.",
-    "description": "Watches the SEC 13F filings of investors like Warren Buffett, Bill Ackman and Seth Klarman, plus the stock trade reports that members of the US House must file. When something new shows up, you get a short Telegram message saying who bought or sold what. You pick the investors and politicians to follow.",
+    "description": "Watches the SEC 13F filings of investors like Bill Ackman, Seth Klarman and Stanley Druckenmiller, plus the stock trade reports that members of the US House must file. When something new shows up, you get a short Telegram message saying who bought or sold what. You pick the investors and politicians to follow.",
     "link": "https://github.com/Tiny-Investment-Tools/guru-trades",
     "link_label": "Get the code on GitHub",
     "stack": [

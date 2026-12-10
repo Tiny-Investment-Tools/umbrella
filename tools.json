@@ -5,9 +5,10 @@
     "slug": "guru-trades-alerts",
     "name": "Guru Trade Alerts",
     "summary": "Free Telegram alerts when famous investors or members of Congress buy or sell stocks.",
-    "description": "Watches the SEC 13F filings of investors like Bill Ackman, Seth Klarman and Stanley Druckenmiller, plus the stock trade reports that members of the US House must file. When something new shows up, a short Telegram message says who bought or sold what. Join the free public channel to get every alert, or copy the code and pick your own investors and politicians. Public filings only, not financial advice.",
-    "link": "https://github.com/Tiny-Investment-Tools/guru-trades",
-    "link_label": "Get the code on GitHub",
+    "description": "Watches the SEC 13F filings of investors like Bill Ackman, Seth Klarman and Stanley Druckenmiller, plus the stock trade reports that members of the US House must file. When something new shows up, it posts a short message to a free Telegram channel saying who bought or sold what. Want to pick your own investors and politicians? Copy the code and run your own. Public filings only, not financial advice.",
+    "link": "https://t.me/GuruTradeAlerts",
+    "link_label": "Join the free Telegram channel",
+    "code_link": "https://github.com/Tiny-Investment-Tools/guru-trades",
     "planned_update": "Add US Senate trades, so you hear about both houses of Congress.",
     "stack": [
       "Python 3.12 (standard library, plus pypdf to read PDF reports)",
@@ -24,12 +25,6 @@
       "GitHub Actions is a free server for anything that runs on a schedule. Make the repo public: public repos get unlimited free minutes, so you can check every 5 minutes, the fastest GitHub allows, instead of rationing private-repo minutes. Keep tokens in repository secrets so nothing private shows.",
       "The SEC asks automated tools to put a contact email in the User-Agent header. If your requests start getting blocked, add one before you debug anything else.",
       "13F filings arrive once a quarter, up to 45 days late. Congress trades come all year, so they keep the alerts interesting in between."
-    ],
-    "extra_links": [
-      {
-        "url": "https://t.me/GuruTradeAlerts",
-        "label": "Join the free Telegram channel"
-      }
     ]
   }
 ]

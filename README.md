@@ -12,6 +12,7 @@ day, starting 10 Dec 2026. Plain HTML on purpose.
      e.g. `guru-trades-alerts` becomes `/tools/guru-trades-alerts/`.
    - `name`, `summary` (one line), `description` (a short paragraph).
    - `link` and `link_label`: where people get the tool.
+   - `code_link` (optional): where the code lives, shown as "Read the code".
    - `planned_update`: the first update you plan for it, one sentence.
    - `stack`: a list, one item per technology.
    - `build_cost` and `running_cost`: plain text, e.g. `"$4 in API credits"`.
@@ -42,6 +43,7 @@ python3 -m http.server -d public 8000
 
 Then open http://localhost:8000. Only Python 3 is needed, nothing to install.
 
-To publish, upload the `public/` folder to any static host. On Netlify,
-Cloudflare Pages or Vercel, set the build command to `python3 build.py` and the
-output folder to `public`.
+The site is live on GitHub Pages: every push to `main` runs
+`.github/workflows/deploy.yml`, which builds and publishes it in about a minute.
+To move to another static host later (Netlify, Cloudflare Pages, Vercel), set
+the build command to `python3 build.py` and the output folder to `public`.

@@ -202,9 +202,8 @@ def tool_page(site, tools, i):
     stack = "\n".join(f"<li>{e(s)}</li>" for s in t["stack"])
     advice = "\n".join(f"<li>{e(a)}</li>" for a in t["advice"])
     link_label = t.get("link_label") or "Get the tool"
-    # Optional extra links, e.g. a public channel: [{"url": ..., "label": ...}]
-    extra = "".join(f'\n<p class="cta"><a href="{e(x["url"])}">{e(x["label"])}</a></p>'
-                    for x in t.get("extra_links", []))
+    code_line = (f'<p><a href="{e(t["code_link"])}">Read the code</a> and run your own copy.</p>\n'
+                 if t.get("code_link") else "")
 
     tweet = f"Day {t['day']} of {site['total_days']}: {t['name']}. {t['summary']}"
     share_params = {"text": tweet}
@@ -227,8 +226,8 @@ def tool_page(site, tools, i):
 
 <p class="tagline">{e(t['summary'])}</p>
 <p>{e(t['description'])}</p>
-<p class="cta"><a href="{e(t['link'])}">{e(link_label)}</a> (free)</p>{extra}
-
+<p class="cta"><a href="{e(t['link'])}">{e(link_label)}</a> (free)</p>
+{code_line}
 <h2>First planned update</h2>
 <p>{e(t['planned_update'])}</p>
 
@@ -312,6 +311,9 @@ def main():
     for i, t in enumerate(tools):
         write(f"tools/{t['slug']}/index.html", tool_page(site, tools, i))
     write("feed.xml", feed(site, tools))
+    host = urllib.parse.urlparse(site.get("base_url") or "").hostname
+    if host:
+        write("CNAME", host + "\n")
     print(f"Built {len(tools)} tool page(s) into public/")
 
 

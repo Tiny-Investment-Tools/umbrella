@@ -202,6 +202,9 @@ def tool_page(site, tools, i):
     stack = "\n".join(f"<li>{e(s)}</li>" for s in t["stack"])
     advice = "\n".join(f"<li>{e(a)}</li>" for a in t["advice"])
     link_label = t.get("link_label") or "Get the tool"
+    # Optional extra links, e.g. a public channel: [{"url": ..., "label": ...}]
+    extra = "".join(f'\n<p class="cta"><a href="{e(x["url"])}">{e(x["label"])}</a></p>'
+                    for x in t.get("extra_links", []))
 
     tweet = f"Day {t['day']} of {site['total_days']}: {t['name']}. {t['summary']}"
     share_params = {"text": tweet}
@@ -224,7 +227,7 @@ def tool_page(site, tools, i):
 
 <p class="tagline">{e(t['summary'])}</p>
 <p>{e(t['description'])}</p>
-<p class="cta"><a href="{e(t['link'])}">{e(link_label)}</a> (free)</p>
+<p class="cta"><a href="{e(t['link'])}">{e(link_label)}</a> (free)</p>{extra}
 
 <h2>First planned update</h2>
 <p>{e(t['planned_update'])}</p>

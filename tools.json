@@ -15,7 +15,7 @@
       "US House Clerk financial disclosure reports (free public data)",
       "Telegram Bot API for the alerts"
     ],
-    "build_cost": "TBD",
+    "build_cost": "$0 (built with a Claude Pro subscription I already had)",
     "running_cost": "$0 a month (about 720 of GitHub's 2,000 free Actions minutes)",
     "prompt": "Build me a Python script, using only the standard library, that checks the SEC EDGAR 13F filings for a list of investors (name and CIK in a JSON file) and sends me a Telegram message listing what each one bought and sold since their previous filing. Save which filings it has already seen in a state.json file so I only hear about new ones. Then add a GitHub Actions workflow that runs it every hour for free, reads the Telegram token and chat ID from repository secrets, and commits state.json back to the repo.",
     "advice": [

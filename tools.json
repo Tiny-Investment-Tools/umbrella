@@ -24,6 +24,12 @@
       "GitHub Actions is a free server for anything that runs on a schedule. Make the repo public: public repos get unlimited free minutes, so you can check every 5 minutes, the fastest GitHub allows, instead of rationing private-repo minutes. Keep tokens in repository secrets so nothing private shows.",
       "The SEC asks automated tools to put a contact email in the User-Agent header. If your requests start getting blocked, add one before you debug anything else.",
       "13F filings arrive once a quarter, up to 45 days late. Congress trades come all year, so they keep the alerts interesting in between."
+    ],
+    "extra_links": [
+      {
+        "url": "https://t.me/GuruTradeAlerts",
+        "label": "Join the free Telegram channel"
+      }
     ]
   }
 ]

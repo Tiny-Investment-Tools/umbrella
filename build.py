@@ -202,6 +202,8 @@ def tool_page(site, tools, i):
     stack = "\n".join(f"<li>{e(s)}</li>" for s in t["stack"])
     advice = "\n".join(f"<li>{e(a)}</li>" for a in t["advice"])
     link_label = t.get("link_label") or "Get the tool"
+    x_post = (f'<a href="{e(t["x_post_url"])}">Read the Day {t["day"]} launch post on X</a> &middot; '
+              if t.get("x_post_url") else "")
     code_line = (f'<p><a href="{e(t["code_link"])}">Read the code</a> and run your own copy.</p>\n'
                  if t.get("code_link") else "")
 
@@ -261,11 +263,30 @@ document.getElementById("copy").addEventListener("click", function () {{
 {advice}
 </ul>
 
-<p><a href="{e(share)}">Share this tool on X</a></p>
+<p>{x_post}<a href="{e(share)}">Share this tool on X</a></p>
 
 <p class="nav">{" &middot; ".join(nav)}</p>"""
     return page(site, t["name"], body, depth=2, description=t["summary"],
                 path=f"tools/{t['slug']}/")
+
+
+def redirect(site, t):
+    """A page at a tool's old address that sends visitors to the new one."""
+    target = f"../{t['slug']}/index.html"
+    base = (site.get("base_url") or "").rstrip("/")
+    canonical = f'<link rel="canonical" href="{e(base)}/tools/{e(t["slug"])}/">\n' if base else ""
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{e(t['name'])}</title>
+<meta http-equiv="refresh" content="0; url={e(target)}">
+{canonical}</head>
+<body>
+<p>This page moved to <a href="{e(target)}">{e(t['name'])}</a>.</p>
+</body>
+</html>
+"""
 
 
 def feed(site, tools):
@@ -310,6 +331,8 @@ def main():
     write("index.html", home(site, tools))
     for i, t in enumerate(tools):
         write(f"tools/{t['slug']}/index.html", tool_page(site, tools, i))
+        for old in t.get("old_slugs", []):
+            write(f"tools/{old}/index.html", redirect(site, t))
     write("feed.xml", feed(site, tools))
     host = urllib.parse.urlparse(site.get("base_url") or "").hostname
     if host:

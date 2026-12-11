@@ -132,6 +132,12 @@ def day_counter(site, shipped):
 </script>"""
 
 
+def hired_status(site):
+    if site.get("hired"):
+        return '<p class="hired yes">Hired by JPMorgan: <b>Yes!</b> The challenge is complete.</p>'
+    return '<p class="hired">Hired by JPMorgan: <b>Not yet</b></p>'
+
+
 def home(site, tools):
     shipped = len(tools)
     newest = tools[-1] if tools else None
@@ -169,6 +175,7 @@ def home(site, tools):
 <h1>{e(site['name'])}</h1>
 <p class="tagline">{e(site['tagline'])}</p>
 {day_counter(site, shipped)}
+{hired_status(site)}
 <p class="small">{shipped} {"tool" if shipped == 1 else "tools"} shipped so far. Started {e(nice_date(site['start_date']))}.</p>
 </header>
 

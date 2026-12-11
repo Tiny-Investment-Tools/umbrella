@@ -21,7 +21,7 @@ OUT = os.path.join(HERE, "public")
 # The screener (Day 2) lives in its own repo. The deploy workflow checks it out
 # here; locally, clone it next to this repo or set SCREENER_DIR.
 SCREENER = os.environ.get("SCREENER_DIR") or os.path.join(HERE, "screener")
-SCREENER_PATH = "japanese-stock-screener"  # the page lives at /japanese-stock-screener/
+SCREENER_PATH = "tools/japanese-stock-screener"  # the page lives at /tools/japanese-stock-screener/
 SCREENER_DATA = ["screener.json", "fields.json", "meta.json"]
 REQUIRED = ["day", "date", "slug", "name", "summary", "description", "link",
             "planned_update", "stack", "build_cost", "running_cost", "prompt", "advice"]
@@ -329,18 +329,21 @@ def write(path, text):
 
 
 def copy_screener():
-    """Copy the screener page and its public data to /japanese-stock-screener/."""
+    """Copy the screener page and its public data to /tools/japanese-stock-screener/."""
     web = os.path.join(SCREENER, "web")
     if not os.path.isdir(web):
-        print(f"Skipped /japanese-stock-screener/: no screener checkout at {SCREENER}")
+        print(f"Skipped /tools/japanese-stock-screener/: no screener checkout at {SCREENER}")
         return
     dest = os.path.join(OUT, SCREENER_PATH)
+    if os.path.exists(dest):
+        sys.exit(f"A tool page already uses /{SCREENER_PATH}/. Give that tools.json "
+                 "entry a different slug, or point its link here instead.")
     shutil.copytree(web, dest)
     os.makedirs(os.path.join(dest, "data"))
     for name in SCREENER_DATA:
         shutil.copy(os.path.join(SCREENER, "data", name), os.path.join(dest, "data", name))
     bust_cache(dest)
-    print("Copied the screener to /japanese-stock-screener/")
+    print("Copied the screener to /tools/japanese-stock-screener/")
 
 
 def bust_cache(dest):

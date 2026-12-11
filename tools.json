@@ -30,5 +30,36 @@
       "The SEC blocks requests without a contact email in the User-Agent header. Set it before you debug anything else.",
       "13F filings arrive once a quarter, up to 45 days late. Congress trades come all year, so they keep the alerts interesting in between."
     ]
+  },
+  {
+    "day": 2,
+    "date": "2026-12-11",
+    "slug": "japanese-stock-screener-about",
+    "name": "Japanese Stock Screener",
+    "summary": "Screen every Japan-listed company by typing what you want in plain English.",
+    "description": "Type something like \"profitable retailers with a dividend yield over 3% and rising sales for three years\" and the screener turns it into filters you can see and edit, then lists every matching company. The numbers come from the annual reports companies file with Japan's Financial Services Agency (EDINET), refreshed every night. You can tweak each filter, share a search as a link, or download the results as a CSV file.",
+    "link": "/tools/japanese-stock-screener/",
+    "link_label": "Open the screener",
+    "code_link": "https://github.com/tiny-investment-tools/natural-language-japanese-equities-screener",
+    "planned_update": "Add live share prices and technical data points, so you can screen on price as well as fundamentals.",
+    "stack": [
+      "Plain HTML, CSS and JavaScript (no framework); screening runs in your browser",
+      "EDINET API v2 from Japan's Financial Services Agency (free public data, PDL 1.0 licence)",
+      "Python, run nightly by GitHub Actions, to read the filings and build one data file",
+      "Claude Haiku 5.5, through Cloudflare Workers AI, to turn your question into filters",
+      "A Cloudflare Worker that keeps the AI key off the page, caches repeat questions and caps daily use",
+      "A free rule-based reader as a backup if the AI is unavailable",
+      "GitHub Pages for hosting"
+    ],
+    "build_cost": "$0 (built with a Claude subscription I already had)",
+    "running_cost": "About $0.0004 for each new question the AI reads, capped at 300 a day (12 cents a day at most), paid from $10 of prepaid Cloudflare credits. Repeat questions come from the cache for free. Hosting and the nightly data refresh are free.",
+    "prompt": "Build me a stock screener for Japanese listed companies as a single static web page. A nightly GitHub Actions job in Python should download the latest annual reports from the EDINET API v2 (the API key comes from a repository secret), pull out revenue, operating profit, net income, equity, total assets and dividends for the last five years, and save one JSON file with a row per company. The page loads that file and filters it in the browser. Add a search box where I type a request in plain English; send it to a small Cloudflare Worker that asks Claude Haiku to turn it into a filter JSON using only the known field names, and show each filter as an editable chip. Cache repeated questions in the Worker, cap it at 300 questions a day, and fall back to a simple rule-based reader if the Worker fails. Let me download the results as CSV, and show the credit line 出典：EDINET on the page and in the CSV.",
+    "advice": [
+      "EDINET is free and its licence (PDL 1.0) lets you show the data publicly, as long as you credit it and say when you've edited it. Many other Japanese data feeds, including J-Quants personal plans, don't allow that, so read the terms before you build.",
+      "If EDINET's API key page fails with \"currently unavailable\", allow third-party cookies for edinet-fsa.go.jp and b2clogin.com. If the key still gets rejected, a fresh account with a new email fixed it for me.",
+      "Never let the AI search the data itself. Have it write a small filter in a fixed format, show that filter to the user, and run the filter in plain code. It's cheaper, faster, and you can see exactly what it understood.",
+      "Put a daily cap and a cache in front of any paid AI call on a public page, and keep a free fallback so the page still works if the money runs out.",
+      "Japanese companies stopped filing quarterly reports in April 2024, so EDINET gives you annual and half-year figures only."
+    ]
   }
 ]

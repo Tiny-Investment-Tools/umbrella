@@ -41,6 +41,7 @@
     "link": "/tools/japanese-stock-screener/",
     "link_label": "Open the screener",
     "code_link": "https://github.com/tiny-investment-tools/natural-language-japanese-equities-screener",
+    "x_post_url": "https://x.com/TzarDylan/status/2131509886571708584",
     "planned_update": "Add live share prices and technical data points, so you can screen on price as well as fundamentals.",
     "stack": [
       "Plain HTML, CSS and JavaScript (no framework); screening runs in your browser",

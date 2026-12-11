@@ -47,12 +47,12 @@ python3 -m http.server -d public 8000
 
 Then open http://localhost:8000. Only Python 3 is needed, nothing to install.
 
-## The screener at /terminal
+## The screener at /japanese-stock-screener
 
 The Japanese stock screener lives in its own repo,
 [natural-language-japanese-equities-screener](https://github.com/Tiny-Investment-Tools/natural-language-japanese-equities-screener).
 When the site builds, it copies that repo's `web/` page and its public data
-files into `/terminal/`. The deploy workflow fetches the repo by itself and
+files into `/japanese-stock-screener/`. The deploy workflow fetches the repo by itself and
 also runs every night at 03:00 Japan time, after the data refresh, so the page
 always has the latest numbers. To preview it locally, clone the screener repo
 into a folder named `screener` here (it's ignored by git) and build as usual.

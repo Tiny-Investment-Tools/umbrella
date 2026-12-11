@@ -21,6 +21,7 @@ OUT = os.path.join(HERE, "public")
 # The screener (Day 2) lives in its own repo. The deploy workflow checks it out
 # here; locally, clone it next to this repo or set SCREENER_DIR.
 SCREENER = os.environ.get("SCREENER_DIR") or os.path.join(HERE, "screener")
+SCREENER_PATH = "japanese-stock-screener"  # the page lives at /japanese-stock-screener/
 SCREENER_DATA = ["screener.json", "fields.json", "meta.json"]
 REQUIRED = ["day", "date", "slug", "name", "summary", "description", "link",
             "planned_update", "stack", "build_cost", "running_cost", "prompt", "advice"]
@@ -327,19 +328,19 @@ def write(path, text):
         f.write(text)
 
 
-def copy_terminal():
-    """Copy the screener page and its public data to /terminal/."""
+def copy_screener():
+    """Copy the screener page and its public data to /japanese-stock-screener/."""
     web = os.path.join(SCREENER, "web")
     if not os.path.isdir(web):
-        print(f"Skipped /terminal/: no screener checkout at {SCREENER}")
+        print(f"Skipped /japanese-stock-screener/: no screener checkout at {SCREENER}")
         return
-    dest = os.path.join(OUT, "terminal")
+    dest = os.path.join(OUT, SCREENER_PATH)
     shutil.copytree(web, dest)
     os.makedirs(os.path.join(dest, "data"))
     for name in SCREENER_DATA:
         shutil.copy(os.path.join(SCREENER, "data", name), os.path.join(dest, "data", name))
     bust_cache(dest)
-    print("Copied the screener to /terminal/")
+    print("Copied the screener to /japanese-stock-screener/")
 
 
 def bust_cache(dest):
@@ -374,7 +375,7 @@ def main():
         for old in t.get("old_slugs", []):
             write(f"tools/{old}/index.html", redirect(site, t))
     write("feed.xml", feed(site, tools))
-    copy_terminal()
+    copy_screener()
     host = urllib.parse.urlparse(site.get("base_url") or "").hostname
     if host:
         write("CNAME", host + "\n")

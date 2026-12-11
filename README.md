@@ -1,7 +1,7 @@
 # Tiny Investment Tools
 
-The home page for the 365-day challenge: one free tool for finance geeks, every
-day, starting 10 Dec 2026. Plain HTML on purpose.
+The home page for the challenge: one free tool for finance geeks, every day until
+@jpmorgan hires me, starting 10 Dec 2026. Plain HTML on purpose.
 
 ## Add today's tool
 

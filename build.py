@@ -117,9 +117,8 @@ def x_link(site, text=None):
 
 def day_counter(site, shipped):
     start = site["start_date"]
-    total = site["total_days"]
     # Static fallback, then JavaScript updates it to the visitor's today.
-    return f"""<p class="counter"><span id="day">Day {shipped} of {total}</span></p>
+    return f"""<p class="counter"><span id="day">Day {shipped}</span></p>
 <script>
 (function () {{
   var start = new Date("{start}T00:00:00");
@@ -128,15 +127,13 @@ def day_counter(site, shipped):
   var day = Math.floor((today - start) / 86400000) + 1;
   var el = document.getElementById("day");
   if (day < 1) el.textContent = "Starts {e(nice_date(start))}";
-  else if (day > {total}) el.textContent = "All {total} days done";
-  else el.textContent = "Day " + day + " of {total}";
+  else el.textContent = "Day " + day;
 }})();
 </script>"""
 
 
 def home(site, tools):
     shipped = len(tools)
-    total = site["total_days"]
     newest = tools[-1] if tools else None
     follow = x_link(site, "Follow along on X")
     follow = follow.replace(" &middot; ", "") if follow else ""
@@ -159,10 +156,9 @@ def home(site, tools):
 <td><a href="tools/{e(t['slug'])}/index.html">{e(t['name'])}</a><br><span class="small">{e(t['summary'])}<br><i>First planned update:</i> {e(t['planned_update'])}</span></td>
 </tr>""")
     next_day = shipped + 1
-    if next_day <= total:
-        start = dt.date.fromisoformat(site["start_date"])
-        next_date = start + dt.timedelta(days=next_day - 1)
-        rows.insert(0, f"""<tr class="next">
+    start = dt.date.fromisoformat(site["start_date"])
+    next_date = start + dt.timedelta(days=next_day - 1)
+    rows.insert(0, f"""<tr class="next">
 <td class="num">{next_day}</td>
 <td class="date">{e(nice_date(next_date.isoformat()))}</td>
 <td>Coming next.</td>
@@ -173,7 +169,7 @@ def home(site, tools):
 <h1>{e(site['name'])}</h1>
 <p class="tagline">{e(site['tagline'])}</p>
 {day_counter(site, shipped)}
-<p class="small">{shipped} {"tool" if shipped == 1 else "tools"} shipped, {total - shipped} to go. Started {e(nice_date(site['start_date']))}.</p>
+<p class="small">{shipped} {"tool" if shipped == 1 else "tools"} shipped so far. Started {e(nice_date(site['start_date']))}.</p>
 </header>
 
 <ul class="links">
@@ -189,7 +185,7 @@ def home(site, tools):
 </table>
 
 <h2 id="how">How the challenge works</h2>
-<p>Starting {e(nice_date(site['start_date']))}, I am releasing one small software tool for finance geeks every day for {total} days.</p>
+<p>Starting {e(nice_date(site['start_date']))}, I am releasing one small software tool for finance geeks every day {e(site['goal'])}.</p>
 <p>Every tool is free. With each one I share:</p>
 <ul>
 <li><b>The tech stack</b> I used to build and run it.</li>
@@ -214,7 +210,7 @@ def tool_page(site, tools, i):
     code_line = (f'<p><a href="{e(t["code_link"])}">Read the code</a> and run your own copy.</p>\n'
                  if t.get("code_link") else "")
 
-    tweet = f"Day {t['day']} of {site['total_days']}: {t['name']}. {t['summary']}"
+    tweet = f"Day {t['day']} of building a tiny finance tool every day {site['goal']}: {t['name']}. {t['summary']}"
     share_params = {"text": tweet}
     if site.get("base_url"):
         share_params["url"] = site["base_url"].rstrip("/") + f"/tools/{t['slug']}/"
@@ -230,7 +226,7 @@ def tool_page(site, tools, i):
     body = f"""<p class="crumbs"><a href="../../index.html">{e(site['name'])}</a> &rsaquo; Day {t['day']}</p>
 <header>
 <h1>{e(t['name'])}</h1>
-<p class="small">Day {t['day']} of {site['total_days']} &middot; {e(nice_date(t['date']))}</p>
+<p class="small">Day {t['day']} &middot; {e(nice_date(t['date']))}</p>
 </header>
 
 <p class="tagline">{e(t['summary'])}</p>

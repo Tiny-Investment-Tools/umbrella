@@ -132,10 +132,20 @@ def day_counter(site, shipped):
 </script>"""
 
 
-def hired_status(site):
+def hired_status(site, shipped):
     if site.get("hired"):
         return '<p class="hired yes">Hired by JPMorgan: <b>Yes!</b> The challenge is complete.</p>'
-    return '<p class="hired">Hired by JPMorgan: <b>Not yet</b></p>'
+    # A ready-made post that tags @jpmorgan. Jamie Dimon has no personal X account.
+    handle = (site.get("x_handle") or "").lstrip("@")
+    who = f"@{handle}" if handle else "Someone"
+    text = (f"{who} is shipping a free finance tool every day until @jpmorgan offers a job. "
+            f"Day {shipped} and counting. Jamie Dimon, your move.")
+    params = {"text": text}
+    if site.get("base_url"):
+        params["url"] = site["base_url"].rstrip("/") + "/"
+    share = "https://x.com/intent/tweet?" + urllib.parse.urlencode(params)
+    return f"""<p class="hired">Hired by JPMorgan: <b>Not yet</b></p>
+<p class="small">Help me get Jamie Dimon's attention: <a href="{e(share)}">share the challenge on X</a>.</p>"""
 
 
 def home(site, tools):
@@ -175,7 +185,7 @@ def home(site, tools):
 <h1>{e(site['name'])}</h1>
 <p class="tagline">{e(site['tagline'])}</p>
 {day_counter(site, shipped)}
-{hired_status(site)}
+{hired_status(site, shipped)}
 <p class="small">{shipped} {"tool" if shipped == 1 else "tools"} shipped so far. Started {e(nice_date(site['start_date']))}.</p>
 </header>
 

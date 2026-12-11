@@ -7,9 +7,11 @@ static host (Netlify, Cloudflare Pages, GitHub Pages, S3, a plain server).
 """
 
 import datetime as dt
+import hashlib
 import html
 import json
 import os
+import re
 import shutil
 import sys
 import urllib.parse
@@ -336,7 +338,27 @@ def copy_terminal():
     os.makedirs(os.path.join(dest, "data"))
     for name in SCREENER_DATA:
         shutil.copy(os.path.join(SCREENER, "data", name), os.path.join(dest, "data", name))
+    bust_cache(dest)
     print("Copied the screener to /terminal/")
+
+
+def bust_cache(dest):
+    """Add ?v=<hash> to the page's own .js/.css links, so browsers fetch the
+    new files after each change instead of a cached copy."""
+    names = sorted(n for n in os.listdir(dest) if n.endswith((".js", ".css")))
+    digest = hashlib.sha256()
+    for n in names:
+        with open(os.path.join(dest, n), "rb") as f:
+            digest.update(f.read())
+    version = digest.hexdigest()[:10]
+    pattern = re.compile(r'(["\'])((?:\./)?(?:' + "|".join(map(re.escape, names)) + r'))\1')
+    for n in os.listdir(dest):
+        if n.endswith((".js", ".html")):
+            path = os.path.join(dest, n)
+            with open(path) as f:
+                text = f.read()
+            with open(path, "w") as f:
+                f.write(pattern.sub(lambda m: f"{m[1]}{m[2]}?v={version}{m[1]}", text))
 
 
 def main():

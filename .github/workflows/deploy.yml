@@ -4,6 +4,10 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    # 03:00 Japan time, after the screener's nightly data refresh (22:30 JST),
+    # so /terminal/ always serves the latest data. Free on a public repo.
+    - cron: "0 18 * * *"
 
 permissions:
   contents: read
@@ -19,6 +23,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      - name: Get the screener for /terminal/
+        uses: actions/checkout@v7
+        with:
+          repository: Tiny-Investment-Tools/natural-language-japanese-equities-screener
+          path: screener
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"

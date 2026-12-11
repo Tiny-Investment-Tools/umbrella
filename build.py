@@ -16,6 +16,10 @@ import urllib.parse
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "public")
+# The screener (Day 2) lives in its own repo. The deploy workflow checks it out
+# here; locally, clone it next to this repo or set SCREENER_DIR.
+SCREENER = os.environ.get("SCREENER_DIR") or os.path.join(HERE, "screener")
+SCREENER_DATA = ["screener.json", "fields.json", "meta.json"]
 REQUIRED = ["day", "date", "slug", "name", "summary", "description", "link",
             "planned_update", "stack", "build_cost", "running_cost", "prompt", "advice"]
 
@@ -321,6 +325,20 @@ def write(path, text):
         f.write(text)
 
 
+def copy_terminal():
+    """Copy the screener page and its public data to /terminal/."""
+    web = os.path.join(SCREENER, "web")
+    if not os.path.isdir(web):
+        print(f"Skipped /terminal/: no screener checkout at {SCREENER}")
+        return
+    dest = os.path.join(OUT, "terminal")
+    shutil.copytree(web, dest)
+    os.makedirs(os.path.join(dest, "data"))
+    for name in SCREENER_DATA:
+        shutil.copy(os.path.join(SCREENER, "data", name), os.path.join(dest, "data", name))
+    print("Copied the screener to /terminal/")
+
+
 def main():
     site, tools = load()
     check(site, tools)
@@ -334,6 +352,7 @@ def main():
         for old in t.get("old_slugs", []):
             write(f"tools/{old}/index.html", redirect(site, t))
     write("feed.xml", feed(site, tools))
+    copy_terminal()
     host = urllib.parse.urlparse(site.get("base_url") or "").hostname
     if host:
         write("CNAME", host + "\n")

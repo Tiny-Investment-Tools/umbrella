@@ -1,9 +1,10 @@
 {
-  "_help": "Site-wide settings. Change the name here and it changes everywhere.",
+  "_help": "Site-wide settings. Change the name here and it changes everywhere. 'goal' finishes the sentence 'one tool every day ...'. Set 'hired' to true the day it happens.",
   "name": "Tiny Investment Tools",
-  "tagline": "One free tool for finance geeks, every day, for 365 days.",
+  "tagline": "One free tool for finance geeks, every day, until @jpmorgan hires me.",
   "start_date": "2026-12-10",
-  "total_days": 365,
   "x_handle": "TzarDylan",
-  "base_url": "https://tinyinvestmenttools.xyz"
+  "base_url": "https://tinyinvestmenttools.xyz",
+  "goal": "until @jpmorgan hires me",
+  "hired": false
 }

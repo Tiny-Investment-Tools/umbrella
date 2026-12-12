@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="card.css">
+<style>
+  .hanko {
+    display: inline-block; vertical-align: 0.12em; margin-left: 0.18em;
+    width: 1.3em; height: 1.3em; line-height: 1.3em; text-align: center;
+    font: 600 0.6em "IPAGothic", "Noto Serif JP", serif;
+    color: #fff; background: #b7282e; border-radius: 4px;
+    transform: rotate(-4deg); opacity: 0.92;
+  }
+  .demo { width: 470px; }
+  .demo .cap { font-size: 22px; margin-bottom: 10px; }
+  .search {
+    border: 2px solid #000; padding: 12px 16px; font-size: 28px; line-height: 1.25;
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
+  .chip { border: 2px solid #000; border-radius: 30px; padding: 5px 18px; font-size: 25px; white-space: nowrap; }
+  .jp { font-family: "IPAGothic", sans-serif; font-size: 0.9em; }
+</style>
+</head>
+<body>
+<div class="kicker">Tiny Investment Tools &middot; Day 2</div>
+<div class="row">
+  <div class="left">
+    <h1>Japanese Stock Screener<span class="hanko">選</span></h1>
+    <p class="q">Screen every company listed in Japan by typing what you want.</p>
+    <p class="answer">Your words turn into filters you can see and edit.</p>
+  </div>
+  <div class="demo">
+    <div class="cap">Example search</div>
+    <div class="search">retailers with ROE over 15% and an equity ratio above 50%</div>
+    <div class="chips">
+      <span class="chip">Return on equity &gt; 15%</span>
+      <span class="chip">Equity ratio &gt; 50%</span>
+      <span class="chip">Industry: Retail trade <span class="jp">(小売業)</span></span>
+      <span class="chip">Sorted by return on equity</span>
+    </div>
+  </div>
+</div>
+<div class="foot">Free &middot; EDINET data, refreshed every night</div>
+</body>
+</html>

@@ -20,9 +20,10 @@ The home page for the challenge: one free tool for finance geeks, every day unti
    - `build_cost` and `running_cost`: plain text, e.g. `"$4 in API credits"`.
    - `prompt`: the starter prompt people can copy.
    - `advice`: a list, one tip per item.
-   - `image` and `image_alt` (optional): a 1200x630 picture for the link
-     preview on X, e.g. `"/tools/reverse-dcf/card.png"`, and a sentence
-     describing it. Without one, X shows a small card with no picture.
+   - `image` and `image_alt` (optional): the picture for the link preview
+     on X, e.g. `"/cards/reverse-dcf.png"`, and a sentence describing it.
+     Without one, X shows a small card with no picture. See "Preview
+     pictures for X" below.
 3. Run `python3 build.py`. It tells you in plain words if anything is
    missing or the day and date don't line up.
 
@@ -36,11 +37,24 @@ If today's tool is a page that runs in the browser, put its files in
 the folder to `/tools/<name>/`, so set the tools.json `link` to
 `/tools/<name>/` and give the entry a different `slug`, e.g. `<name>-about`.
 The Reverse DCF Calculator in `apps/reverse-dcf/` works this way.
+Copy the preview meta tags from `apps/reverse-dcf/index.html` into your
+page's `<head>` so links to it show a picture too.
 
-For its X preview picture, write the card as a page in `cards/<name>.html`
-and run `node cards/render.js <name>` (needs Playwright and Chromium). It
-saves `apps/<name>/card.png`; add the same meta tags to your page's
-`index.html` as `apps/reverse-dcf/index.html` has.
+## Preview pictures for X
+
+When someone posts a link to a tool, X shows a large picture under it. X no
+longer prints the page title on it, only the domain in the bottom-left
+corner, so the picture itself says what the tool is.
+
+1. Copy one of the cards in `cards/` (e.g. `cards/reverse-dcf.html`) to
+   `cards/<name>.html` and change the words. They share `cards/card.css`.
+2. Run `node cards/render.js <name>` (needs Playwright and Chromium). It
+   saves `cards/<name>.png`, 1200x630 shown at double resolution.
+3. Set `image` to `/cards/<name>.png` and write `image_alt` in tools.json.
+
+Every PNG in `cards/` is published at `/cards/`. X keeps a copy of a card
+for about a week, so if you change a picture after posting, use a new file
+name.
 
 ## Change the name, X account or domain
 

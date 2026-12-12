@@ -25,6 +25,8 @@ SCREENER_PATH = "tools/japanese-stock-screener"  # the page lives at /tools/japa
 SCREENER_DATA = ["screener.json", "fields.json", "meta.json"]
 # Tools that are plain web pages in this repo: apps/<name>/ is published at /tools/<name>/.
 APPS = os.path.join(HERE, "apps")
+# Link preview pictures for X: cards/<name>.png is published at /cards/<name>.png.
+CARDS = os.path.join(HERE, "cards")
 REQUIRED = ["day", "date", "slug", "name", "summary", "description", "link",
             "planned_update", "stack", "build_cost", "running_cost", "prompt", "advice"]
 
@@ -120,12 +122,38 @@ def social_card(site, image, alt):
     if not image:
         return tags + '<meta name="twitter:card" content="summary">\n'
     src = (site.get("base_url") or "").rstrip("/") + image
+    size = png_size(os.path.join(OUT, image.lstrip("/")))
+    if size:
+        tags += (f'<meta property="og:image:width" content="{size[0]}">\n'
+                 f'<meta property="og:image:height" content="{size[1]}">\n')
     return tags + f"""<meta property="og:image" content="{e(src)}">
 <meta property="og:image:alt" content="{e(alt)}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="{e(src)}">
 <meta name="twitter:image:alt" content="{e(alt)}">
 """
+
+
+def png_size(path):
+    """Width and height of a PNG file, or None."""
+    try:
+        with open(path, "rb") as f:
+            head = f.read(24)
+    except OSError:
+        return None
+    if head[:8] != b"\x89PNG\r\n\x1a\n":
+        return None
+    return int.from_bytes(head[16:20], "big"), int.from_bytes(head[20:24], "big")
+
+
+def copy_cards():
+    """Copy the preview pictures in cards/ to /cards/."""
+    if not os.path.isdir(CARDS):
+        return
+    for name in sorted(os.listdir(CARDS)):
+        if name.endswith(".png"):
+            os.makedirs(os.path.join(OUT, "cards"), exist_ok=True)
+            shutil.copy(os.path.join(CARDS, name), os.path.join(OUT, "cards", name))
 
 
 def x_link(site, text=None):
@@ -423,6 +451,7 @@ def main():
     shutil.rmtree(OUT, ignore_errors=True)
     os.makedirs(OUT)
     shutil.copy(os.path.join(HERE, "style.css"), os.path.join(OUT, "style.css"))
+    copy_cards()  # first, so the pages can read each picture's size
     write("index.html", home(site, tools))
     for i, t in enumerate(tools):
         write(f"tools/{t['slug']}/index.html", tool_page(site, tools, i))
@@ -434,8 +463,8 @@ def main():
     for t in tools:
         img = t.get("image")
         if img and not os.path.isfile(os.path.join(OUT, img.lstrip("/"))):
-            sys.exit(f"{t['name']}: image {img} isn't in the built site. Put it in apps/ "
-                     "and write the address it is served at, e.g. /tools/reverse-dcf/card.png")
+            sys.exit(f"{t['name']}: image {img} isn't in the built site. Make it with "
+                     "cards/render.js and write its address, e.g. /cards/reverse-dcf.png")
     host = urllib.parse.urlparse(site.get("base_url") or "").hostname
     if host:
         write("CNAME", host + "\n")

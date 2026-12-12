@@ -79,12 +79,13 @@ def check(site, tools):
 
 # ------------------------------------------------------------------ templates
 
-def page(site, title, body, depth=0, description="", path=""):
+def page(site, title, body, depth=0, description="", path="", image="", image_alt=""):
     root = "../" * depth
     full_title = title if title == site["name"] else f"{title} - {site['name']}"
     desc = description or site["tagline"]
     url = (site.get("base_url") or "").rstrip("/")
     og_url = f'<meta property="og:url" content="{e(url + "/" + path)}">\n' if url else ""
+    card = social_card(site, image, image_alt or full_title)
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -95,8 +96,7 @@ def page(site, title, body, depth=0, description="", path=""):
 <meta property="og:title" content="{e(full_title)}">
 <meta property="og:description" content="{e(desc)}">
 <meta property="og:type" content="website">
-{og_url}<meta name="twitter:card" content="summary">
-<link rel="stylesheet" href="{root}style.css">
+{og_url}{card}<link rel="stylesheet" href="{root}style.css">
 <link rel="alternate" type="application/rss+xml" title="{e(site['name'])}" href="{root}feed.xml">
 </head>
 <body>
@@ -107,6 +107,24 @@ def page(site, title, body, depth=0, description="", path=""):
 </footer>
 </body>
 </html>
+"""
+
+
+def social_card(site, image, alt):
+    """Meta tags for the link preview on X and other sites. With an image
+    (a path like /tools/x/card.png, ideally 1200x630) you get the large card."""
+    handle = (site.get("x_handle") or "").lstrip("@")
+    tags = f'<meta property="og:site_name" content="{e(site["name"])}">\n'
+    if handle:
+        tags += f'<meta name="twitter:site" content="@{e(handle)}">\n'
+    if not image:
+        return tags + '<meta name="twitter:card" content="summary">\n'
+    src = (site.get("base_url") or "").rstrip("/") + image
+    return tags + f"""<meta property="og:image" content="{e(src)}">
+<meta property="og:image:alt" content="{e(alt)}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="{e(src)}">
+<meta name="twitter:image:alt" content="{e(alt)}">
 """
 
 
@@ -287,7 +305,8 @@ document.getElementById("copy").addEventListener("click", function () {{
 
 <p class="nav">{" &middot; ".join(nav)}</p>"""
     return page(site, t["name"], body, depth=2, description=t["summary"],
-                path=f"tools/{t['slug']}/")
+                path=f"tools/{t['slug']}/", image=t.get("image", ""),
+                image_alt=t.get("image_alt", ""))
 
 
 def redirect(site, t):
@@ -412,6 +431,11 @@ def main():
     write("feed.xml", feed(site, tools))
     copy_screener()
     copy_apps()
+    for t in tools:
+        img = t.get("image")
+        if img and not os.path.isfile(os.path.join(OUT, img.lstrip("/"))):
+            sys.exit(f"{t['name']}: image {img} isn't in the built site. Put it in apps/ "
+                     "and write the address it is served at, e.g. /tools/reverse-dcf/card.png")
     host = urllib.parse.urlparse(site.get("base_url") or "").hostname
     if host:
         write("CNAME", host + "\n")

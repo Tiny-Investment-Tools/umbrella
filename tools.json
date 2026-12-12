@@ -85,6 +85,8 @@
       "Check how much of the value comes after the growth years. If it's over 70%, the answer depends mostly on your forever growth assumption, so look at the sensitivity table before you trust one number.",
       "Keep the discount rate above the forever growth rate. If it isn't, the formula says the company is worth an infinite amount, so the page should say so in plain words instead of showing a nonsense number.",
       "Put every input in the page address. People can share exactly what they ran, and you get bookmarks and the back button for free."
-    ]
+    ],
+    "image": "/tools/reverse-dcf/card.png",
+    "image_alt": "Reverse DCF Calculator: what growth is the market pricing in? Example result: the price implies free cash flow grows 8.6% a year for 10 years, then 2.5% forever, with a table of implied growth by discount rate and long-run growth."
   }
 ]

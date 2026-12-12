@@ -14,8 +14,6 @@ The home page for the challenge: one free tool for finance geeks, every day unti
      still work.
    - `name`, `summary` (one line), `description` (a short paragraph).
    - `link` and `link_label`: where people get the tool.
-   - `x_post_url` (optional): the link to that day's launch post on X. Add it
-     once the post is up.
    - `code_link` (optional): where the code lives, shown as "Read the code".
    - `planned_update`: the first update you plan for it, one sentence.
    - `stack`: a list, one item per technology.

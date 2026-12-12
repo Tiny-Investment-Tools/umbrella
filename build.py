@@ -222,8 +222,6 @@ def tool_page(site, tools, i):
     stack = "\n".join(f"<li>{e(s)}</li>" for s in t["stack"])
     advice = "\n".join(f"<li>{e(a)}</li>" for a in t["advice"])
     link_label = t.get("link_label") or "Get the tool"
-    x_post = (f'<a href="{e(t["x_post_url"])}">Read the Day {t["day"]} launch post on X</a> &middot; '
-              if t.get("x_post_url") else "")
     code_line = (f'<p><a href="{e(t["code_link"])}">Read the code</a> and run your own copy.</p>\n'
                  if t.get("code_link") else "")
 
@@ -283,7 +281,7 @@ document.getElementById("copy").addEventListener("click", function () {{
 {advice}
 </ul>
 
-<p>{x_post}<a href="{e(share)}">Share this tool on X</a></p>
+<p><a href="{e(share)}">Share this tool on X</a></p>
 
 <p class="nav">{" &middot; ".join(nav)}</p>"""
     return page(site, t["name"], body, depth=2, description=t["summary"],

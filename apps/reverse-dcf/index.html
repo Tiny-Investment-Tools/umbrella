@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reverse DCF Calculator - Tiny Investment Tools</title>
+<meta name="description" content="Type in a share price and free cash flow, and see how fast the market expects the company to grow.">
+<meta property="og:title" content="Reverse DCF Calculator - Tiny Investment Tools">
+<meta property="og:description" content="Type in a share price and free cash flow, and see how fast the market expects the company to grow.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://tinyinvestmenttools.xyz/tools/reverse-dcf/">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<p class="crumbs"><a href="../../index.html">Tiny Investment Tools</a> &rsaquo; <a href="../reverse-dcf-about/index.html">Day 3</a> &rsaquo; Calculator</p>
+<header>
+<h1>Reverse DCF Calculator</h1>
+<p class="tagline">What growth is the market pricing in?</p>
+</header>
+
+<p>A normal DCF starts with a growth guess and gives you a value. This one runs backwards: it starts from today's price and works out the growth that price assumes. Then you decide whether that growth is realistic.</p>
+
+<form id="inputs" autocomplete="off">
+<table class="inputs">
+<tr><th><label for="p">Share price</label></th><td><input id="p" name="p" type="number" step="any" inputmode="decimal" value="100"></td></tr>
+<tr><th><label for="s">Shares outstanding</label></th><td><input id="s" name="s" type="number" step="any" inputmode="decimal" value="1000"> <span class="small">millions</span></td></tr>
+<tr><th><label for="d">Net debt</label></th><td><input id="d" name="d" type="number" step="any" inputmode="decimal" value="0"> <span class="small">millions; debt minus cash, negative if the company holds net cash</span></td></tr>
+<tr><th><label for="f">Free cash flow, last 12 months</label></th><td><input id="f" name="f" type="number" step="any" inputmode="decimal" value="4000"> <span class="small">millions; operating cash flow minus capex</span></td></tr>
+<tr><th><label for="r">Discount rate</label></th><td><input id="r" name="r" type="number" step="0.1" inputmode="decimal" value="9"> <span class="small">% a year, the return you want</span></td></tr>
+<tr><th><label for="n">Years of growth</label></th><td><input id="n" name="n" type="number" step="1" min="1" max="30" inputmode="numeric" value="10"></td></tr>
+<tr><th><label for="t">Growth after that, forever</label></th><td><input id="t" name="t" type="number" step="0.1" inputmode="decimal" value="2.5"> <span class="small">% a year; around inflation is usual</span></td></tr>
+</table>
+<p class="small">Use one currency for everything. The starting numbers are an example, not a real company.</p>
+</form>
+
+<h2>What the price implies</h2>
+<div id="result" aria-live="polite"></div>
+
+<h2>If you change the assumptions</h2>
+<p class="small">Implied yearly growth for the next <span class="years">10</span> years. Rows are the discount rate, columns the growth after that. Your inputs are in bold.</p>
+<div id="sensitivity"></div>
+
+<h2>Year by year</h2>
+<p class="small">The free cash flow the price assumes, and what each year is worth today.</p>
+<div id="years"></div>
+
+<h2>How it works</h2>
+<p>Enterprise value is market value plus net debt: what you would pay for the whole business. The calculator grows free cash flow at a steady rate <i>g</i> for the years you chose, then at your forever rate, and discounts every year back to today at your discount rate. It searches for the <i>g</i> that makes the total equal the enterprise value.</p>
+<pre>EV = &Sigma; FCF&#8320;(1+g)&#7511; / (1+r)&#7511;  +  FCF&#8345;(1+t) / (r&minus;t) / (1+r)&#8319;</pre>
+<p class="small">Cash flows are counted at the end of each year, with no share dilution or buybacks. If more than about 70% of the value comes after the growth years, the answer depends mostly on the forever rate, so check the table above.</p>
+
+<p><button type="button" id="share">Copy a link to these numbers</button> <span id="shared" class="small"></span></p>
+
+<p class="nav"><a href="../reverse-dcf-about/index.html">About this tool: stack, cost and starter prompt</a> &middot; <a href="../../index.html">All tools</a></p>
+
+<footer>
+<p><a href="../../index.html">Tiny Investment Tools</a> &middot; <a href="https://x.com/TzarDylan">@TzarDylan on X</a> &middot; <a href="../../feed.xml">RSS feed</a></p>
+<p>Every tool here is free. Nothing on this site is investment advice.</p>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>

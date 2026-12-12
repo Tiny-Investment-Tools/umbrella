@@ -60,5 +60,31 @@
       "Put a daily cap and a cache in front of any paid AI call on a public page, and keep a free fallback so the page still works if the money runs out.",
       "Japanese companies stopped filing quarterly reports in April 2024, so EDINET gives you annual and half-year figures only."
     ]
+  },
+  {
+    "day": 3,
+    "date": "2026-12-12",
+    "slug": "reverse-dcf-about",
+    "name": "Reverse DCF Calculator",
+    "summary": "Type in a share price and free cash flow, and see how fast the market expects the company to grow.",
+    "description": "A normal discounted cash flow model asks you to guess growth and gives you a value. This one runs backwards: it starts from today's share price and works out the yearly free cash flow growth that price assumes, for as many years as you choose, before the company settles into slow growth forever. It also shows how the answer moves if you change the discount rate or the long-run growth, and what the cash flow would have to be each year. Every input goes in the page address, so you can share exactly what you ran.",
+    "link": "/tools/reverse-dcf/",
+    "link_label": "Open the calculator",
+    "code_link": "https://github.com/Tiny-Investment-Tools/umbrella/tree/main/apps/reverse-dcf",
+    "planned_update": "Type a US ticker and have the price, shares, net debt and free cash flow filled in for you from SEC filings.",
+    "stack": [
+      "Plain HTML, CSS and JavaScript (no framework, no libraries); all the maths runs in your browser",
+      "GitHub Pages for hosting"
+    ],
+    "build_cost": "$0 (built with a Claude subscription I already had)",
+    "running_cost": "$0 a month (no server, no data feed, no API; GitHub Pages hosting is free)",
+    "prompt": "Build me a reverse DCF calculator as a single static web page in plain HTML, CSS and JavaScript, with no libraries. Inputs: share price, shares outstanding (millions), net debt (millions, negative for net cash), last 12 months' free cash flow (millions), discount rate, number of high-growth years, and terminal growth rate. Enterprise value is price times shares plus net debt. Grow free cash flow at a constant rate g for the high-growth years, add a Gordon growth terminal value, discount everything at the discount rate, and use bisection between -99% and +1000% to find the g that makes the total equal enterprise value. Show the implied growth in one plain sentence, the free cash flow yield, the cash flow in the final year as a multiple of today's, and the share of value that comes from the terminal value. Add a 5 by 5 sensitivity table of implied growth (discount rate plus or minus 2 points, terminal growth plus or minus 1 point) and a year-by-year table. Recalculate on every keystroke, explain bad inputs in plain English (negative cash flow, discount rate not above terminal growth), and keep every input in the URL query string so a link reproduces the result.",
+    "advice": [
+      "Use free cash flow, not earnings. It's the cash a business can actually pay out, and it's what a DCF is meant to discount.",
+      "You don't need a maths library to run a DCF backwards. Value always rises with growth, so you can halve the range of possible growth rates until you land on the answer. Two hundred halvings take less than a millisecond.",
+      "Check how much of the value comes after the growth years. If it's over 70%, the answer depends mostly on your forever growth assumption, so look at the sensitivity table before you trust one number.",
+      "Keep the discount rate above the forever growth rate. If it isn't, the formula says the company is worth an infinite amount, so the page should say so in plain words instead of showing a nonsense number.",
+      "Put every input in the page address. People can share exactly what they ran, and you get bookmarks and the back button for free."
+    ]
   }
 ]

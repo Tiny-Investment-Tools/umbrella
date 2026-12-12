@@ -23,6 +23,8 @@ OUT = os.path.join(HERE, "public")
 SCREENER = os.environ.get("SCREENER_DIR") or os.path.join(HERE, "screener")
 SCREENER_PATH = "tools/japanese-stock-screener"  # the page lives at /tools/japanese-stock-screener/
 SCREENER_DATA = ["screener.json", "fields.json", "meta.json"]
+# Tools that are plain web pages in this repo: apps/<name>/ is published at /tools/<name>/.
+APPS = os.path.join(HERE, "apps")
 REQUIRED = ["day", "date", "slug", "name", "summary", "description", "link",
             "planned_update", "stack", "build_cost", "running_cost", "prompt", "advice"]
 
@@ -357,10 +359,29 @@ def copy_screener():
     print("Copied the screener to /tools/japanese-stock-screener/")
 
 
+def copy_apps():
+    """Copy each folder in apps/ to /tools/<folder name>/."""
+    if not os.path.isdir(APPS):
+        return
+    for name in sorted(os.listdir(APPS)):
+        src = os.path.join(APPS, name)
+        if not os.path.isdir(src):
+            continue
+        dest = os.path.join(OUT, "tools", name)
+        if os.path.exists(dest):
+            sys.exit(f"apps/{name} and a tool page both want /tools/{name}/. "
+                     "Rename the folder or give the tools.json entry a different slug.")
+        shutil.copytree(src, dest)
+        bust_cache(dest)
+        print(f"Copied apps/{name} to /tools/{name}/")
+
+
 def bust_cache(dest):
     """Add ?v=<hash> to the page's own .js/.css links, so browsers fetch the
     new files after each change instead of a cached copy."""
     names = sorted(n for n in os.listdir(dest) if n.endswith((".js", ".css")))
+    if not names:
+        return
     digest = hashlib.sha256()
     for n in names:
         with open(os.path.join(dest, n), "rb") as f:
@@ -390,6 +411,7 @@ def main():
             write(f"tools/{old}/index.html", redirect(site, t))
     write("feed.xml", feed(site, tools))
     copy_screener()
+    copy_apps()
     host = urllib.parse.urlparse(site.get("base_url") or "").hostname
     if host:
         write("CNAME", host + "\n")

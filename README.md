@@ -26,6 +26,14 @@ The home page for the challenge: one free tool for finance geeks, every day unti
 The home page list, the day counter, the "coming next" row, the tool page
 and the RSS feed all update from that one entry.
 
+## Tools that are a web page
+
+If today's tool is a page that runs in the browser, put its files in
+`apps/<name>/` (an `index.html` plus any `.js` and `.css`). The build copies
+the folder to `/tools/<name>/`, so set the tools.json `link` to
+`/tools/<name>/` and give the entry a different `slug`, e.g. `<name>-about`.
+The Reverse DCF Calculator in `apps/reverse-dcf/` works this way.
+
 ## Change the name, X account or domain
 
 Edit `site.json`:

@@ -1,0 +1,18 @@
+/* Only what the site's style.css doesn't already cover. */
+table.inputs th { width: 14em; font-weight: normal; border-bottom: 1px solid #ccc; }
+table.inputs input { font: inherit; width: 7em; padding: 0.1em 0.3em; }
+.answer { font-size: 1.25em; margin: 0.6em 0; }
+.answer b { font-size: 1.3em; }
+.warn { color: #a00; }
+table.grid td, table.grid th { text-align: right; }
+table.grid td.base { font-weight: bold; background: #f4f4f4; }
+table.years td, table.years th { text-align: right; }
+table.years td:first-child, table.years th:first-child { text-align: left; }
+table.cost.facts th { width: 12em; }
+table.facts td { text-align: right; }
+
+@media (max-width: 500px) {
+  table.inputs th { width: auto; }
+  table.inputs td .small { display: block; }
+  table.grid td, table.grid th { padding: 0.3em 0.25em; font-size: 0.9em; }
+}

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="card.css">
+<!-- The home page card. Re-render it the day site.json "hired" turns true. -->
+<style>
+  h1 { font-size: 96px; margin-top: 22px; white-space: nowrap; }
+  .row { margin-top: 30px; }
+  .q { font-size: 44px; line-height: 1.25; margin-top: 0; }
+  .side { width: 470px; }
+  .hired {
+    display: inline-block; border: 2px solid #000; border-radius: 40px;
+    padding: 6px 24px; font-size: 30px; margin-bottom: 22px;
+  }
+  .side .cap { font-size: 22px; margin-bottom: 10px; }
+  .side ul { list-style: none; margin: 0; padding: 0; font-size: 26px; line-height: 1.2; }
+  .side li { border-bottom: 1px solid #bbb; padding: 5px 0; }
+  .side li:first-child { border-top: 2px solid #000; }
+</style>
+</head>
+<body>
+<div class="kicker">Started 10 Dec 2026 &middot; one tool a day</div>
+<h1>Tiny Investment Tools</h1>
+<div class="row">
+  <div class="left">
+    <p class="q">One free tool for finance geeks, every day, until @jpmorgan hires me.</p>
+  </div>
+  <div class="side">
+    <div class="hired">Hired by JPMorgan: <b>Not yet</b></div>
+    <div class="cap">With every tool</div>
+    <ul>
+      <li>The tech stack</li>
+      <li>What it cost to build and run</li>
+      <li>A prompt to build your own</li>
+      <li>Advice from building it</li>
+    </ul>
+  </div>
+</div>
+<div class="foot">Free &middot; no sign-up &middot; a new tool every day</div>
+</body>
+</html>

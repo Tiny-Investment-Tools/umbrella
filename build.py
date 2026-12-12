@@ -260,7 +260,8 @@ def home(site, tools):
 <li><b>The first planned update</b>, so you know where it is heading.</li>
 </ul>
 <p>{follow + " to see each new tool the day it comes out." if follow else "New tools appear here every day."}</p>"""
-    return page(site, site["name"], body)
+    return page(site, site["name"], body, image=site.get("image", ""),
+                image_alt=site.get("image_alt", ""))
 
 
 def tool_page(site, tools, i):
@@ -460,10 +461,9 @@ def main():
     write("feed.xml", feed(site, tools))
     copy_screener()
     copy_apps()
-    for t in tools:
-        img = t.get("image")
+    for who, img in [("site.json", site.get("image"))] + [(t["name"], t.get("image")) for t in tools]:
         if img and not os.path.isfile(os.path.join(OUT, img.lstrip("/"))):
-            sys.exit(f"{t['name']}: image {img} isn't in the built site. Make it with "
+            sys.exit(f"{who}: image {img} isn't in the built site. Make it with "
                      "cards/render.js and write its address, e.g. /cards/reverse-dcf.png")
     host = urllib.parse.urlparse(site.get("base_url") or "").hostname
     if host:

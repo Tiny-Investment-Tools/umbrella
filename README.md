@@ -65,6 +65,9 @@ Edit `site.json`:
   link appears on every page.
 - `base_url`: e.g. `"https://tinyinvestmenttools.com"` once you have the
   domain. It makes share links and the RSS feed use full addresses.
+- `image` and `image_alt`: the picture X shows under a link to the home
+  page, made from `cards/home.html`. It says "Hired by JPMorgan: Not yet",
+  so change that line and re-render it the day you're hired.
 
 ## Preview and publish
 

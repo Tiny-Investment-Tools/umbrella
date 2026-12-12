@@ -12,7 +12,6 @@
     "link": "https://t.me/GuruTradeAlerts",
     "link_label": "Join the free Telegram channel",
     "code_link": "https://github.com/Tiny-Investment-Tools/guru-trades",
-    "x_post_url": "https://x.com/TzarDylan/status/2131149602644545927",
     "planned_update": "Add US Senate trades, so you hear about both houses of Congress.",
     "stack": [
       "Python 3.12 (standard library, plus pypdf to read PDF reports)",

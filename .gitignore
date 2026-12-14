@@ -2,3 +2,5 @@ public/
 __pycache__/
 screener/
 reverse-dcf-calculator/
+expected-return-calculator/
+fee-drag-calculator/

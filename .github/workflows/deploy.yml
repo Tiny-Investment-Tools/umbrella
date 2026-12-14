@@ -28,6 +28,13 @@ jobs:
         with:
           repository: Tiny-Investment-Tools/natural-language-japanese-equities-screener
           path: screener
+      # Every other web-page tool lives in its own repo too. Check each one out
+      # into the folder build.py's APPS names for it.
+      - name: Get the Reverse DCF Calculator for /tools/reverse-dcf/
+        uses: actions/checkout@v7
+        with:
+          repository: Tiny-Investment-Tools/reverse-dcf-calculator
+          path: reverse-dcf-calculator
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"

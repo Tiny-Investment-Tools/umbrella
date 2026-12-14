@@ -35,6 +35,16 @@ jobs:
         with:
           repository: Tiny-Investment-Tools/reverse-dcf-calculator
           path: reverse-dcf-calculator
+      - name: Get the Expected Return Calculator for /tools/expected-return/
+        uses: actions/checkout@v7
+        with:
+          repository: Tiny-Investment-Tools/expected-return-calculator
+          path: expected-return-calculator
+      - name: Get the Fee Drag Calculator for /tools/fee-drag/
+        uses: actions/checkout@v7
+        with:
+          repository: Tiny-Investment-Tools/fee-drag-calculator
+          path: fee-drag-calculator
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"

@@ -29,6 +29,8 @@ SCREENER_DATA = ["screener.json", "fields.json", "meta.json"]
 # folder (git ignores it). Map: page path under /tools/ -> checkout folder.
 APPS = {
     "reverse-dcf": "reverse-dcf-calculator",  # Day 3
+    "expected-return": "expected-return-calculator",  # Day 4
+    "fee-drag": "fee-drag-calculator",  # Day 5
 }
 # Link preview pictures for X: cards/<name>.png is published at /cards/<name>.png.
 CARDS = os.path.join(HERE, "cards")

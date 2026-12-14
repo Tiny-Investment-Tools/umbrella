@@ -92,5 +92,59 @@
     ],
     "image": "/cards/reverse-dcf.png",
     "image_alt": "Reverse DCF Calculator: what growth is the market pricing in? Example result: the price implies free cash flow grows 8.6% a year for 10 years, then 2.5% forever, with a table of implied growth by discount rate and long-run growth."
+  },
+  {
+    "day": 4,
+    "date": "2026-12-13",
+    "slug": "expected-return-about",
+    "name": "Expected Return Calculator",
+    "summary": "Type in a price, earnings, growth and the P/E you expect when you sell, and see the yearly return you would earn.",
+    "description": "A share pays you in three ways: the dividends, the growth in earnings, and any change in the price the market puts on those earnings. Give the calculator your guess for each and it works out the exact yearly return, shows roughly how much comes from each part, and tells you the most you could pay today to earn the return you want. A table shows how the answer moves if growth or the selling P/E turn out differently. Every input goes in the page address, so you can share exactly what you ran.",
+    "link": "/tools/expected-return/",
+    "link_label": "Open the calculator",
+    "code_link": "https://github.com/Tiny-Investment-Tools/expected-return-calculator",
+    "planned_update": "Type a US ticker and have the price, earnings per share and dividend filled in for you from SEC filings.",
+    "stack": [
+      "Plain HTML, CSS and JavaScript (no framework, no libraries); all the maths runs in your browser",
+      "GitHub Pages for hosting"
+    ],
+    "build_cost": "$0 (built with a Claude subscription I already had)",
+    "running_cost": "$0 a month (no server, no data feed, no API; GitHub Pages hosting is free)",
+    "prompt": "Build me an expected return calculator for a single stock as a static web page in plain HTML, CSS and JavaScript, with no libraries. Inputs: share price, earnings per share and dividend per share for the last 12 months, yearly earnings growth, years held (1 to 30), the P/E when I sell, and the return I want. Assume the dividend grows with earnings and is paid at the end of each year, and that I sell at the end at my P/E times the final year's earnings. Use bisection between -99% and +1000% to find the yearly return that makes those cash flows worth today's price. Show the answer in one plain sentence, a rough split into dividend yield plus earnings growth plus the yearly change in P/E (and say it doesn't add up exactly), and the most I could pay to earn my target return. Add a 5 by 5 table of returns (selling P/E from 60% to 140% of mine, growth plus or minus 4 points) and a year-by-year table of earnings and dividends. Recalculate on every keystroke, explain bad inputs in plain English (losses, zero P/E), and keep every input in the URL query string so a link reproduces the result.",
+    "advice": [
+      "Return comes from three places: the dividend yield, the growth in earnings, and the change in P/E. The first two you can reason about. The third is a guess about other people's mood, so test a lower selling P/E before you trust the answer.",
+      "Buying at a high P/E and assuming it stays there is the most common way to fool yourself. If today's P/E is well above the market's long-run average, try selling at the average and see what's left.",
+      "Flip the question round. Instead of asking what a stock will return, ask the most you could pay for the return you want. It turns a forecast into a price you can wait for.",
+      "The in-your-head sum (yield plus growth plus P/E change) is good enough to filter ideas. Use the exact answer for anything you act on: over long periods the gap adds up."
+    ],
+    "image": "/cards/expected-return.png",
+    "image_alt": "Expected Return Calculator: what will this stock earn me a year? Example result: buy at 20 times earnings, earnings grow 6% a year, sell at 15 times in 10 years, and you earn 5.4% a year, with a table of returns by growth and selling P/E."
+  },
+  {
+    "day": 5,
+    "date": "2026-12-14",
+    "slug": "fee-drag-about",
+    "name": "Fee Drag Calculator",
+    "summary": "See how much a fund or adviser fee costs you over the years, including the growth you never get on the money it takes.",
+    "description": "Fees are quoted as a small percentage a year, so they look harmless. But they come out of your whole balance every year, and the money they take never gets to grow. Put in what you start with, what you add each month and two fees to compare, and the calculator shows what each fee takes, the growth that money would have earned, and how far apart you end up. With 10,000 to start, 500 a month and 7% a year, a 1% fee leaves you 116,527 less after 30 years than a 0.05% index fund. Every input goes in the page address, so you can share exactly what you ran.",
+    "link": "/tools/fee-drag/",
+    "link_label": "Open the calculator",
+    "code_link": "https://github.com/Tiny-Investment-Tools/fee-drag-calculator",
+    "planned_update": "Add inflation and a one-off sales charge, so you can see the cost in today's money and compare funds with an entry fee.",
+    "stack": [
+      "Plain HTML, CSS and JavaScript (no framework, no libraries); all the maths runs in your browser",
+      "GitHub Pages for hosting"
+    ],
+    "build_cost": "$0 (built with a Claude subscription I already had)",
+    "running_cost": "$0 a month (no server, no data feed, no API; GitHub Pages hosting is free)",
+    "prompt": "Build me a fee drag calculator as a single static web page in plain HTML, CSS and JavaScript, with no libraries. Inputs: starting amount, amount added each month, years (1 to 60), yearly return before fees, and two yearly fees to compare (fee A and fee B, as percentages). Simulate month by month: grow the balance by the monthly equivalent of the yearly return, take the monthly equivalent of the fee from the balance (so it adds up to the fee percentage over a year), then add the monthly amount. Run it three times: with fee A, fee B and no fee. Show in one plain sentence how much less the higher fee leaves you, as money, as a share of the lower-fee balance and as years of monthly additions. Add a table with columns for fee A, fee B and no fee showing what I put in, what I end with, the fees taken, the growth those fees would have earned, the total cost, and the yearly return after the fee. Add a year-by-year table (every 5 years for long spans). Recalculate on every keystroke, explain bad inputs in plain English, and keep every input in the URL query string so a link reproduces the result.",
+    "advice": [
+      "A fee's real cost has two parts: the money it takes, and the growth that money would have earned. Over 30 years at 7% a year, the second part is about as big as the first, which is why a 1% fee costs far more than 1% of your money.",
+      "Add up every layer. A fund's expense ratio, an adviser's fee and a platform fee all come out of the same balance, and 0.2% plus 0.75% plus 0.25% is a 1.2% fee.",
+      "Check your sums against a formula. With no monthly additions the answer must equal start × ((1 + return) × (1 − fee))^years exactly; if it doesn't, the loop has a bug.",
+      "Show the cost in a unit people feel. 'Nineteen years of your monthly savings' lands harder than '18% of your balance'."
+    ],
+    "image": "/cards/fee-drag.png",
+    "image_alt": "Fee Drag Calculator: what does a 1% fee really cost? Example: 10,000 to start plus 500 a month for 30 years at 7% a year ends at 537,455 with a 1% fee and 653,983 with a 0.05% fee. The 1% fee leaves you 116,527 less, 18% of what you'd have."
   }
 ]

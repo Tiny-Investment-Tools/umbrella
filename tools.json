@@ -74,7 +74,7 @@
     "description": "A normal discounted cash flow model asks you to guess growth and gives you a value. This one runs backwards: it starts from today's share price and works out the yearly free cash flow growth that price assumes, for as many years as you choose, before the company settles into slow growth forever. It also shows how the answer moves if you change the discount rate or the long-run growth, and what the cash flow would have to be each year. Every input goes in the page address, so you can share exactly what you ran.",
     "link": "/tools/reverse-dcf/",
     "link_label": "Open the calculator",
-    "code_link": "https://github.com/Tiny-Investment-Tools/umbrella/tree/main/apps/reverse-dcf",
+    "code_link": "https://github.com/Tiny-Investment-Tools/reverse-dcf-calculator",
     "planned_update": "Type a US ticker and have the price, shares, net debt and free cash flow filled in for you from SEC filings.",
     "stack": [
       "Plain HTML, CSS and JavaScript (no framework, no libraries); all the maths runs in your browser",

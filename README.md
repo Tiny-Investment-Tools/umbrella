@@ -32,13 +32,30 @@ and the RSS feed all update from that one entry.
 
 ## Tools that are a web page
 
-If today's tool is a page that runs in the browser, put its files in
-`apps/<name>/` (an `index.html` plus any `.js` and `.css`). The build copies
-the folder to `/tools/<name>/`, so set the tools.json `link` to
-`/tools/<name>/` and give the entry a different `slug`, e.g. `<name>-about`.
-The Reverse DCF Calculator in `apps/reverse-dcf/` works this way.
-Copy the preview meta tags from `apps/reverse-dcf/index.html` into your
+Every tool gets its own repo in the Tiny-Investment-Tools organization. This
+repo holds only the site around them. If today's tool is a page that runs in the
+browser:
+
+1. Make a new repo for it and put the page in a `web/` folder (an
+   `index.html` plus any `.js` and `.css`).
+2. Add it to `APPS` in `build.py`: the page's path under `/tools/` and the
+   folder to check the repo out into, e.g. `"reverse-dcf": "reverse-dcf-calculator"`.
+3. Add a matching checkout step to `.github/workflows/deploy.yml`, and add
+   that folder to `.gitignore`.
+4. Set the tools.json `link` to `/tools/<path>/`, give the entry a different
+   `slug` (e.g. `<path>-about`), and set `code_link` to the new repo.
+
+The build copies the repo's `web/` folder to `/tools/<path>/`. The
+[Reverse DCF Calculator](https://github.com/Tiny-Investment-Tools/reverse-dcf-calculator)
+works this way. Copy the preview meta tags from its `web/index.html` into your
 page's `<head>` so links to it show a picture too.
+
+The site redeploys on every push to `main` here and every night, not when an
+app repo changes. To publish a change to an app sooner, run the "Publish site"
+workflow by hand from the Actions tab.
+
+To preview locally, clone each app repo into the folder `APPS` names for it,
+here in this repo (git ignores those folders), then build as usual.
 
 ## Preview pictures for X
 

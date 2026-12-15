@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="card.css">
+<style>
+  .loss { color: #a00; }
+  .answer b { border-bottom: 4px double #000; }
+</style>
+</head>
+<body>
+<div class="kicker">Tiny Investment Tools &middot; Day 6</div>
+<div class="row">
+  <div class="left">
+    <h1>Drawdown Recovery Calculator</h1>
+    <p class="q">How long to get back to even?</p>
+    <p class="answer">&ldquo;A <span class="loss">50%</span> fall needs a <b>100%</b> gain just to get back where you were.&rdquo;</p>
+  </div>
+  <table>
+    <caption>The gain each fall needs,<br>and the time at 7% a year</caption>
+    <thead><tr><th>Fall</th><th>Gain</th><th>Years</th></tr></thead>
+    <tbody>
+      <tr><th class="loss">20%</th><td>25%</td><td>3.3</td></tr>
+      <tr><th class="loss">33⅓%</th><td>50%</td><td>6.0</td></tr>
+      <tr><th class="loss">50%</th><td class="base">100%</td><td class="base">10.3</td></tr>
+      <tr><th class="loss">75%</th><td>300%</td><td>20.5</td></tr>
+      <tr><th class="loss">90%</th><td>900%</td><td>34.1</td></tr>
+    </tbody>
+  </table>
+</div>
+<div class="foot">Free &middot; runs in your browser &middot; no sign-up</div>
+</body>
+</html>

@@ -31,6 +31,7 @@ APPS = {
     "reverse-dcf": "reverse-dcf-calculator",  # Day 3
     "expected-return": "expected-return-calculator",  # Day 4
     "fee-drag": "fee-drag-calculator",  # Day 5
+    "recovery": "drawdown-recovery-calculator",  # Day 6
 }
 # Link preview pictures for X: cards/<name>.png is published at /cards/<name>.png.
 CARDS = os.path.join(HERE, "cards")
@@ -203,6 +204,42 @@ def hired_status(site, shipped):
 <p class="small">Help me get Jamie Dimon's attention: <a href="{e(share)}">share the challenge on X</a>.</p>"""
 
 
+def relative_link(link):
+    """A site link like /tools/fee-drag/ as a path that also works from a
+    local copy of the home page: tools/fee-drag/index.html."""
+    if link.startswith("/"):
+        link = link[1:]
+        if link == "" or link.endswith("/"):
+            link += "index.html"
+    return link
+
+
+def calculator_menu(tools):
+    """The home page menu of calculators: every tool with a 'question', each
+    name joined by a dotted leader to the question it answers."""
+    calcs = [t for t in tools if t.get("question")]
+    if not calcs:
+        return ""
+    newest = tools[-1]
+    items = []
+    for t in calcs:
+        name = t["name"].removesuffix(" Calculator")
+        new = '<span class="new">new</span>' if t is newest else ""
+        items.append(f"""<li><a href="{e(relative_link(t['link']))}"><span class="item">{e(name)}</span>{new}"""
+                     f"""<span class="leader" aria-hidden="true"></span><span class="q">{e(t['question'])}</span></a></li>""")
+    count = len(calcs)
+    words = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
+             "eleven", "twelve"]
+    spelled = words[count] if count < len(words) else str(count)
+    return f"""<h2 id="calculators">Calculators</h2>
+<p class="small">Pick a question. Every calculator runs in your browser and keeps your numbers in its link, so you can bookmark or share exactly what you ran.</p>
+<ol class="menu">
+{chr(10).join(items)}
+</ol>
+<p class="menu-foot">{spelled.capitalize()} {"calculator" if count == 1 else "calculators"}. Expense ratio: 0.00%. Prices may go down as well as up.</p>
+"""
+
+
 def home(site, tools):
     shipped = len(tools)
     newest = tools[-1] if tools else None
@@ -212,6 +249,8 @@ def home(site, tools):
     links = []
     if newest:
         links.append(f'<a href="tools/{e(newest["slug"])}/index.html">Latest tool: {e(newest["name"])}</a>')
+    if any(t.get("question") for t in tools):
+        links.append('<a href="#calculators">Calculators</a>')
     links.append('<a href="#all-tools">All tools, by day</a>')
     links.append('<a href="#how">How the challenge works</a>')
     if follow:
@@ -248,6 +287,7 @@ def home(site, tools):
 {link_list}
 </ul>
 
+{calculator_menu(tools)}
 <h2 id="all-tools">All tools, by day</h2>
 <table>
 <thead><tr><th class="num">Day</th><th class="date">Date</th><th>Tool</th></tr></thead>

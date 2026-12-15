@@ -45,6 +45,11 @@ jobs:
         with:
           repository: Tiny-Investment-Tools/fee-drag-calculator
           path: fee-drag-calculator
+      - name: Get the Drawdown Recovery Calculator for /tools/recovery/
+        uses: actions/checkout@v7
+        with:
+          repository: Tiny-Investment-Tools/drawdown-recovery-calculator
+          path: drawdown-recovery-calculator
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"

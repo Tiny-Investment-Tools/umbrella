@@ -75,6 +75,7 @@
     "link": "/tools/reverse-dcf/",
     "link_label": "Open the calculator",
     "code_link": "https://github.com/Tiny-Investment-Tools/reverse-dcf-calculator",
+    "question": "What growth is this price assuming?",
     "planned_update": "Type a US ticker and have the price, shares, net debt and free cash flow filled in for you from SEC filings.",
     "stack": [
       "Plain HTML, CSS and JavaScript (no framework, no libraries); all the maths runs in your browser",
@@ -103,6 +104,7 @@
     "link": "/tools/expected-return/",
     "link_label": "Open the calculator",
     "code_link": "https://github.com/Tiny-Investment-Tools/expected-return-calculator",
+    "question": "What will this stock earn me a year?",
     "planned_update": "Type a US ticker and have the price, earnings per share and dividend filled in for you from SEC filings.",
     "stack": [
       "Plain HTML, CSS and JavaScript (no framework, no libraries); all the maths runs in your browser",
@@ -130,6 +132,7 @@
     "link": "/tools/fee-drag/",
     "link_label": "Open the calculator",
     "code_link": "https://github.com/Tiny-Investment-Tools/fee-drag-calculator",
+    "question": "What does a 1% fee really cost?",
     "planned_update": "Add inflation and a one-off sales charge, so you can see the cost in today's money and compare funds with an entry fee.",
     "stack": [
       "Plain HTML, CSS and JavaScript (no framework, no libraries); all the maths runs in your browser",
@@ -146,5 +149,34 @@
     ],
     "image": "/cards/fee-drag.png",
     "image_alt": "Fee Drag Calculator: what does a 1% fee really cost? Example: 10,000 to start plus 500 a month for 30 years at 7% a year ends at 537,455 with a 1% fee and 653,983 with a 0.05% fee. The 1% fee leaves you 116,527 less, 18% of what you'd have."
+  },
+  {
+    "day": 6,
+    "date": "2026-12-15",
+    "slug": "recovery-about",
+    "name": "Drawdown Recovery Calculator",
+    "summary": "Type in what an investment was worth at its high and what it's worth now, and see the gain you need to get back to even and how long it might take.",
+    "description": "Losses and gains aren't mirror images: after a 50% fall, what's left has to double just to get back where it was. Put in the old high and what it's worth now, and the calculator shows the gain you need, how long that takes at the return you expect, and roughly which month you'd be back. Add money each month to see how much sooner your balance recovers, or take money out to see why a crash early in retirement does so much damage. Put in inflation to count what your money buys. A table of famous falls, from the 1929 crash to Bitcoin, shows how long real recoveries took. Every input goes in the page address, so you can share exactly what you ran.",
+    "link": "/tools/recovery/",
+    "link_label": "Open the calculator",
+    "code_link": "https://github.com/Tiny-Investment-Tools/drawdown-recovery-calculator",
+    "question": "How long to get back to even?",
+    "planned_update": "Replay your fall through real market history, so you see the fastest, slowest and typical recovery instead of one steady-rate guess.",
+    "stack": [
+      "Plain HTML, CSS and JavaScript (no framework, no libraries); all the maths runs in your browser",
+      "GitHub Pages for hosting"
+    ],
+    "build_cost": "$0 (built with a Claude subscription I already had)",
+    "running_cost": "$0 a month (no server, no data feed, no API; GitHub Pages hosting is free)",
+    "prompt": "Build me a drawdown recovery calculator as a single static web page in plain HTML, CSS and JavaScript, with no libraries. Inputs: what the investment was worth at its high, what it's worth now, the fall in percent (kept in step with the two amounts, whichever I change), the yearly return I expect from here, an amount I add or take out each month, and yearly inflation. The gain needed is the high divided by now, minus one. Simulate month by month for up to 100 years: grow the balance by the monthly equivalent of the yearly return, add or take out the monthly amount, and raise the old high by monthly inflation. Say in plain sentences the gain needed, how long it takes to get back with nothing added or taken out, the month and year that lands on, how much sooner or later the monthly amount makes it, and when the money runs out if it does. Add a table of common falls from 10% to 99% with the gain each needs and the time at my return, a year-by-year table with a small progress bar towards the old high, and a table of famous market falls with how long they really took. Accept amounts typed as 62,000, $62k or 1.2m. Recalculate on every keystroke, explain bad inputs in plain English, and keep every input in the URL query string so a link reproduces the result.",
+    "advice": [
+      "Show the gain, not just the loss. \"Down 40%\" sounds like it needs a 40% rise to undo; it needs 66.7%. Most people never do that sum until they're living it.",
+      "Let people type numbers the way they say them. Reading $62k, 1.2m and 62,000 takes about twenty lines of code and saves every visitor a moment of friction.",
+      "Put real history next to a steady-rate model. At 7% a year the maths says a 78% fall takes 22 years to undo; the Nasdaq took 12 and a half from its 2002 bottom. A model gives a tidy answer, history shows how wide the range is.",
+      "With money going in or out, \"back to even\" means two things: your balance back at the old high, and what you already had back at the old high. New money gets the balance there sooner without helping the old money at all, so show both.",
+      "Leave a few small surprises for people who poke around. They cost almost nothing to build, and they're what people remember and tell their friends about."
+    ],
+    "image": "/cards/recovery.png",
+    "image_alt": "Drawdown Recovery Calculator: how long to get back to even? A 50% fall needs a 100% gain. Table of falls, the gain each one needs, and the years it takes at 7% a year: 20% needs 25% (3 years 4 months), 50% needs 100% (10 years 3 months), 75% needs 300% (20 years 6 months)."
   }
 ]

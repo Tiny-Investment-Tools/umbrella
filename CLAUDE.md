@@ -23,3 +23,10 @@ only if they ask you to.
 
 Its tools.json entry and its X card (`cards/<name>.html` and `.png`) still
 live here.
+
+## Announce every update
+
+When a change to any tool or to the site is something its users would notice
+(a feature, a fix, new data), add a notice at the top of `updates.json` as
+described in "Announce an update" in README.md, in the same change set if
+possible. Keep it truthful, plain and short; the quip can be playful.

@@ -1,9 +1,10 @@
 {
-  "_help": "Site-wide settings. Change the name here and it changes everywhere. 'goal' finishes the sentence 'one tool every day ...'. Set 'hired' to true the day it happens. 'image' is the picture X shows under a link to the home page (made from cards/home.html; re-render it when you're hired).",
+  "_help": "Site-wide settings. Change the name here and it changes everywhere. 'goal' finishes the sentence 'one tool every day ...'. Set 'hired' to true the day it happens. 'ticker' is the site's own symbol in the corporate actions feed (each tool's is in tools.json). 'image' is the picture X shows under a link to the home page (made from cards/home.html; re-render it when you're hired).",
   "name": "Tiny Investment Tools",
   "tagline": "One free tool for finance geeks, every day, until @jpmorgan hires me.",
   "start_date": "2026-12-10",
   "x_handle": "TzarDylan",
+  "ticker": "TINY",
   "base_url": "https://tinyinvestmenttools.xyz",
   "image": "/cards/home.png",
   "image_alt": "Tiny Investment Tools: one free tool for finance geeks, every day, until @jpmorgan hires me. Started 10 Dec 2026. Hired by JPMorgan: not yet. With every tool: the tech stack, what it cost to build and run, a prompt to build your own, and advice from building it.",

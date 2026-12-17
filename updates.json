@@ -1,0 +1,98 @@
+[
+  {
+    "date": "2026-12-17",
+    "tools": ["guru-trade-alerts"],
+    "action": "special-dividend",
+    "headline": "Scanned paper filings now read by AI.",
+    "text": "About 1 in 8 House trade reports is still a paper form, filled in by hand and scanned to a PDF with no text in it. Claude now reads those scans, ticked boxes and all, so those alerts list the trades like any other instead of just linking to the report.",
+    "quip": "Cost to shareholders: about $1 a month. Paid by management."
+  },
+  {
+    "date": "2026-12-17",
+    "tools": ["guru-trade-alerts"],
+    "action": "restatement",
+    "headline": "Bond and Treasury bill trades are now read.",
+    "text": "House trades without a stock ticker (municipal bonds, Treasury bills, private funds) were being skipped, and a report made only of them was wrongly called a scanned paper filing. Every electronic House report filed in 2026 now reads in full: 4,237 trades out of 4,237.",
+    "quip": "The bonds were there all along. We just weren't looking."
+  },
+  {
+    "date": "2026-12-17",
+    "tools": ["site"],
+    "action": "dividend",
+    "headline": "Corporate actions now announced here.",
+    "text": "Every update to every tool now gets a notice on the home page, on the tool's own page, on the updates page and in the RSS feed.",
+    "quip": "This notice is self-referential. Please do not adjust for it."
+  },
+  {
+    "date": "2026-12-15",
+    "tools": ["guru-trade-alerts"],
+    "action": "acquisition",
+    "headline": "Guru Trade Alerts acquires the US Senate.",
+    "text": "Senators' stock trade reports now come through alongside the House's. Dividend reinvestments are left out, since nobody decided to make them.",
+    "quip": "Terms were not disclosed. The Senate was not consulted."
+  },
+  {
+    "date": "2026-12-15",
+    "tools": ["guru-trade-alerts"],
+    "action": "name-change",
+    "headline": "Berkshire Hathaway's filings are now credited to Berkshire Hathaway.",
+    "text": "Its 13F alerts name the company rather than Warren Buffett, since the filing is the company's.",
+    "quip": "No change to holdings."
+  },
+  {
+    "date": "2026-12-15",
+    "tools": ["reverse-dcf-about", "expected-return-about", "fee-drag-about"],
+    "action": "dividend",
+    "headline": "Footnotes from market history, and small conveniences.",
+    "text": "A footnote pops up when your numbers match a famous moment in market history. You can also type amounts like 4bn or $650m, nudge numbers with the arrow keys, and copy the answer in one click.",
+    "quip": "Past performance is not indicative of future footnotes."
+  },
+  {
+    "date": "2026-12-15",
+    "tools": ["recovery-about"],
+    "action": "restatement",
+    "headline": "A few history notes corrected after checking sources.",
+    "text": "Bitcoin's 2021-22 fall is now given as about 77%, since closing prices differ by data provider. Pets.com's shutdown is dated to November 2000, when it was announced, and Black Monday is described as the Dow's biggest one-day percentage fall.",
+    "quip": "The auditors have been fed."
+  },
+  {
+    "date": "2026-12-14",
+    "tools": ["guru-trade-alerts"],
+    "action": "dividend",
+    "headline": "Company names next to tickers.",
+    "text": "House alerts now read \"Sold T (AT&T)\" instead of leaving you to work out what T is.",
+    "quip": "T could have been anything."
+  },
+  {
+    "date": "2026-12-14",
+    "tools": ["reverse-dcf-about"],
+    "action": "spin-off",
+    "headline": "The Reverse DCF Calculator moves into its own repo.",
+    "text": "Its code now lives in its own repository, like every tool that followed, so you can read it and run your own copy without the rest of the site.",
+    "quip": "Holders receive one free repo for every free calculator held."
+  },
+  {
+    "date": "2026-12-12",
+    "tools": ["site"],
+    "action": "dividend",
+    "headline": "Every tool gets a picture on X.",
+    "text": "Post a link to any tool and X shows a large card saying what it does.",
+    "quip": "Management has been told it looks very professional."
+  },
+  {
+    "date": "2026-12-11",
+    "tools": ["japanese-stock-screener-about"],
+    "action": "restatement",
+    "headline": "Revenue now shows for hundreds more companies.",
+    "text": "About 580 companies, Toyota among them, had no revenue because they label it in their own way. And about 74 companies that moved from Japanese GAAP to IFRS showed only last year's figures. Both now read correctly.",
+    "quip": "Toyota's revenue was found. It was quite large."
+  },
+  {
+    "date": "2026-12-11",
+    "tools": ["site"],
+    "action": "guidance",
+    "headline": "Guidance revised: from 365 days to \"until @jpmorgan hires me\".",
+    "text": "The challenge no longer stops after a year. It stops when JPMorgan makes an offer.",
+    "quip": "Management describes the new target as open-ended."
+  }
+]

@@ -16,8 +16,8 @@ The home page for the challenge: one free tool for finance geeks, every day unti
    - `link` and `link_label`: where people get the tool.
    - `code_link` (optional): where the code lives, shown as "Read the code".
    - `question` (optional, for calculators): the question it answers, in
-     a few words, e.g. `"How long to get back to even?"`. Tools with one are
-     listed in the Calculators menu on the home page, newest marked "new".
+     a few words, e.g. `"How long to get back to even?"`. It isn't shown on
+     the site at the moment.
    - `planned_update`: the first update you plan for it, one sentence.
    - `stack`: a list, one item per technology.
    - `build_cost` and `running_cost`: plain text, e.g. `"$4 in API credits"`.

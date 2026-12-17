@@ -25,17 +25,7 @@ h2 { font-size: 1.3em; margin-top: 2em; border-bottom: 1px solid #000; }
 ul.links { columns: 2; column-gap: 2em; padding-left: 1.2em; }
 ul.links li { margin-bottom: 0.4em; break-inside: avoid; }
 
-/* The calculator menu: each name joined by a dotted leader to the question
-   it answers, like a menu or the contents page of an old annual report. */
-ol.menu { list-style: none; padding: 0; margin: 0.8em 0 0.6em; }
-ol.menu a { display: flex; align-items: baseline; padding: 0.3em 0; color: inherit; text-decoration: none; }
-ol.menu .item { color: #00e; text-decoration: underline; white-space: nowrap; }
-ol.menu a:visited .item { color: #551a8b; }
-ol.menu .leader { flex: 1; min-width: 1.5em; margin: 0 0.4em; border-bottom: 2px dotted #888; position: relative; top: -0.3em; }
-ol.menu a:hover .leader, ol.menu a:focus .leader { border-bottom-color: #000; }
-ol.menu .q { font-style: italic; text-align: right; }
-ol.menu .new { font-size: 0.62em; font-weight: bold; text-transform: uppercase; letter-spacing: 0.1em; color: #a00; margin-left: 0.5em; }
-.menu-foot { text-align: center; font-style: italic; font-size: 0.85em; color: #333; }
+.section-foot { text-align: center; font-style: italic; font-size: 0.85em; color: #333; }
 
 /* Corporate actions: every update announced like a company notice, with a
    quote-board "tape" of which tools were busy this week. */
@@ -88,8 +78,5 @@ footer { margin-top: 3em; padding-top: 0.5em; border-top: 1px solid #000; text-a
 @media (max-width: 500px) {
   body { font-size: 17px; }
   ul.links { columns: 1; }
-  ol.menu a { flex-wrap: wrap; }
-  ol.menu .leader { display: none; }
-  ol.menu .q { flex-basis: 100%; text-align: left; font-size: 0.9em; }
   td.date, th.date { display: none; }
 }

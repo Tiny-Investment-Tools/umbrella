@@ -56,14 +56,6 @@
     "quip": "The auditors have been fed."
   },
   {
-    "date": "2026-12-15",
-    "tools": ["site"],
-    "action": "dividend",
-    "headline": "A calculator menu on the home page.",
-    "text": "Every calculator is listed by the question it answers, so you can pick one without knowing its name.",
-    "quip": "Today's specials are also yesterday's specials."
-  },
-  {
     "date": "2026-12-14",
     "tools": ["guru-trade-alerts"],
     "action": "dividend",

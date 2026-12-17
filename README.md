@@ -23,6 +23,8 @@ The home page for the challenge: one free tool for finance geeks, every day unti
    - `build_cost` and `running_cost`: plain text, e.g. `"$4 in API credits"`.
    - `prompt`: the starter prompt people can copy.
    - `advice`: a list, one tip per item.
+   - `ticker` (optional): the tool's symbol in the corporate actions feed,
+     up to 4 capital letters, e.g. `"GURU"`. Without one, its initials are used.
    - `image` and `image_alt` (optional): the picture for the link preview
      on X, e.g. `"/cards/reverse-dcf.png"`, and a sentence describing it.
      Without one, X shows a small card with no picture. See "Preview
@@ -30,8 +32,36 @@ The home page for the challenge: one free tool for finance geeks, every day unti
 3. Run `python3 build.py`. It tells you in plain words if anything is
    missing or the day and date don't line up.
 
-The home page list, the day counter, the "coming next" row, the tool page
-and the RSS feed all update from that one entry.
+The home page list, the day counter, the "coming next" row, the tool page,
+the RSS feed and a "new listing" notice in the corporate actions feed all
+update from that one entry.
+
+## Announce an update
+
+Updates to any tool (or to the site) are announced as "corporate actions",
+the way listed companies announce theirs. They show on the home page (the
+latest 5), on the tool's own page, at `/updates/` and in the RSS feed.
+
+Add an entry at the top of `updates.json`, newest first:
+
+- `date`: the day it shipped (`YYYY-MM-DD`).
+- `tools`: a list of tool slugs from tools.json, or `["site"]` for the site
+  itself. One update can cover several tools.
+- `action`: what kind of update it is:
+  - `dividend`: a new feature.
+  - `special-dividend`: a bigger one than usual.
+  - `acquisition`: a new source of data.
+  - `restatement`: a fix to something that was wrong.
+  - `spin-off`: something moves into its own repo.
+  - `name-change`: a rename.
+  - `guidance`: a change to the plan.
+- `headline`: one short sentence, e.g. `"Company names next to tickers."`
+- `text`: one or two sentences on what changed for the people using it.
+- `quip` (optional): an "Analyst note" in the deadpan voice of a market
+  announcement, e.g. `"Terms were not disclosed. The Senate was not consulted."`
+
+Run `python3 build.py`; it tells you if a slug or action is wrong. New tools
+don't need an entry here: their "new listing" notice comes from tools.json.
 
 ## Tools that are a web page
 

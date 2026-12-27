@@ -36,13 +36,9 @@ table.board { border-top: 2px solid #000; border-bottom: 1px solid #000; font-si
 a.sym:visited { color: #000; }
 a.sym:hover { border-color: #000; }
 
-/* The roadmap: empty boxes for plans, ticked ones for finished plans. */
+/* What's next: one update to come for each project. */
 ul.plans { list-style: none; padding: 0; }
-ul.plans li { position: relative; padding-left: 1.7em; margin-bottom: 0.6em; }
-ul.plans li::before { content: ""; position: absolute; left: 0; top: 0.3em; width: 0.8em; height: 0.8em;
-  border: 1px solid #000; line-height: 0.8em; text-align: center; font-weight: bold; }
-ul.plans li.done { color: #555; }
-ul.plans li.done::before { content: "\2713"; color: #1a7f37; border-color: #1a7f37; }
+ul.plans li { padding: 0.5em 0; border-bottom: 1px solid #ccc; }
 
 /* The calculators: listed inside their row on the home page, on a shelf on
    their own page, and in a strip at the top of each one. */

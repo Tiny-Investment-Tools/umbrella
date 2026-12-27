@@ -81,7 +81,7 @@ and call `TIT.company` in its `app.js`. Run the tests with
    - `name`, `summary` (one line), `description` (a short paragraph).
    - `link` and `link_label`: where people get the tool.
    - `code_link` (optional): where the code lives, shown as "Read the code".
-   - `plans` (optional): what's next for it. See "Plan what's next" below.
+   - `plans`: what's next for it. See "Plan what's next" below.
    - `stack`: a list, one item per technology.
    - `build_cost` and `running_cost`: plain text, e.g. `"$4 in API credits"`.
    - `prompt`: the starter prompt people can copy.
@@ -99,19 +99,18 @@ listing" notice in the corporate actions feed all update from that one entry.
 
 ## Plan what's next
 
-Each project's `plans` is its roadmap, one sentence per plan. They're in
-`tools.json`, or in `calculators/calculators.json` for the calculators:
+Every project always has a next update, shown under "What's next" on the home
+page and on its own page. It's one sentence in `plans`, in `tools.json`, or in
+`calculators/calculators.json` for the calculators:
 
 ```json
 "plans": [
-  {"text": "Add inflation, so you can see the cost in today's money."},
-  {"text": "US Senate trades.", "done": "2026-12-15"}
+  {"text": "Add inflation, so you can see the cost in today's money."}
 ]
 ```
 
-Open plans show as empty boxes under "What's next" on the home page and on the
-tool's own page. When you ship one, add `done` with the date to tick it off, and
-announce it (see below). The home page keeps the latest 5 ticked ones.
+When you ship one, replace it with a new one, and announce the one you shipped
+(see below). The build stops if a project has nothing planned.
 
 ## The live board
 

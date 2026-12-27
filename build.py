@@ -65,7 +65,6 @@ LISTING_QUIPS = [
     "Greenshoe option exercised. Nobody knows what that means.",
 ]
 HOME_NOTICES = 5  # latest notices shown on the home page
-HOME_DONE = 5  # latest finished plans shown under "What's next"
 
 
 def e(s):
@@ -122,12 +121,13 @@ def is_date(text):
 
 
 def check_plans(label, plans):
-    problems = []
+    """Every project always has a next update, and only ones still to come."""
+    problems = [] if plans else [f"{label}: what's next for it? Add a plan"]
     for plan in plans:
         if not isinstance(plan, dict) or not plan.get("text"):
             problems.append(f"{label}: each plan needs a 'text'")
-        elif "done" in plan and not is_date(plan["done"]):
-            problems.append(f"{label}: a plan's 'done' must be a date like 2026-12-15")
+        elif "done" in plan:
+            problems.append(f"{label}: \"{plan['text']}\" is done, so replace it with a new plan")
     return problems
 
 
@@ -175,6 +175,8 @@ def check_calculators(project):
         for path in plan.get("for", []) if isinstance(plan, dict) else []:
             if path not in paths:
                 problems.append(f"plans: '{path}' isn't a calculator's path")
+    planned = {path for plan in project.get("plans", []) if isinstance(plan, dict) for path in plan.get("for", [])}
+    problems += [f"{path}: what's next for it? Add a plan" for path in paths if path not in planned]
     if problems:
         sys.exit("calculators/calculators.json has problems:\n  " + "\n  ".join(problems))
 
@@ -378,10 +380,10 @@ def live_board(site, tools, projects, updates):
     rows.append((sym_html(site, None, ""),
                  f'{len(tools)} tools live and <a href="#updates">{len(updates)} updates</a> '
                  f"shipped since {e(since)}"))
-    ahead = sum(1 for t in projects for plan in t.get("plans", []) if "done" not in plan)
+    ahead = sum(1 for t in projects for plan in t["plans"])
     if ahead:
         rows.append(('<span class="sym">NEXT</span>',
-                     f'<a href="#next">{ahead} improvement{"" if ahead == 1 else "s"} planned</a>, '
+                     f'<a href="#next">{ahead} update{"" if ahead == 1 else "s"} planned</a>, '
                      "and more tools on the way"))
     lines = "\n".join(f"<tr><td>{sym}</td><td>{text}</td></tr>" for sym, text in rows)
     return f"""<table class="board">
@@ -390,14 +392,7 @@ def live_board(site, tools, projects, updates):
 </table>"""
 
 
-# ------------------------------------------------------------------- roadmap
-
-def plan_html(plan, prefix=""):
-    if "done" in plan:
-        return (f'<li class="done">{prefix}{e(plan["text"])} '
-                f'<span class="small">Done {e(nice_date(plan["done"]))}.</span></li>')
-    return f"<li>{prefix}{e(plan['text'])}</li>"
-
+# --------------------------------------------------------------- what's next
 
 def plan_label(t, plan, calculators, root):
     """What a plan is for: its project, or the calculators it names."""
@@ -407,12 +402,9 @@ def plan_label(t, plan, calculators, root):
 
 
 def whats_next(projects, calculators, follow):
-    """The home page's roadmap: open plans first, then the latest finished ones."""
-    plans = [(t, plan) for t in reversed(projects) for plan in t.get("plans", [])]
-    todo = [x for x in plans if "done" not in x[1]]
-    done = sorted((x for x in plans if "done" in x[1]), key=lambda x: x[1]["done"], reverse=True)
-    items = "\n".join(plan_html(plan, plan_label(t, plan, calculators, ""))
-                      for t, plan in todo + done[:HOME_DONE])
+    """The home page's list of what's coming, newest project first."""
+    items = "\n".join(f"<li>{plan_label(t, plan, calculators, '')}{e(plan['text'])}</li>"
+                      for t in reversed(projects) for plan in t["plans"])
     hear = f"{follow} or <a href=\"feed.xml\">by RSS</a>" if follow else 'Follow <a href="feed.xml">by RSS</a>'
     return f"""<h2 id="next">What's next</h2>
 <ul class="plans">
@@ -585,7 +577,7 @@ def home(site, tools, projects, calculators, notes, updates):
 <li><b>What it cost</b> to build, and what it costs to keep running.</li>
 <li><b>A starter prompt</b> you can paste into an AI coding assistant to build your own version.</li>
 <li><b>Advice</b> I picked up while building it.</li>
-<li><b>The roadmap</b>, so you know where it is heading.</li>
+<li><b>What's next</b>, so you know where it is heading.</li>
 </ul>
 
 <h2 id="about">About me</h2>
@@ -595,18 +587,18 @@ def home(site, tools, projects, calculators, notes, updates):
                 image_alt=site.get("image_alt", ""))
 
 
-def roadmap_html(t, calculators=()):
-    """A tool's own plans, open ones first, or nothing if it has none. The
-    Calculators page passes its calculators, to say which each plan is for."""
-    plans = "\n".join(plan_html(plan, plan_label(t, plan, calculators, "../") if calculators else "")
-                      for plan in
-                      sorted(t.get("plans", []), key=lambda plan: "done" in plan))
-    return f"""<h2 id="roadmap">Roadmap</h2>
+def next_html(t, calculators=()):
+    """What's next for one project. The Calculators page passes its
+    calculators, to say which each plan is for."""
+    items = "\n".join(
+        f"<li>{plan_label(t, plan, calculators, '../') if calculators else ''}{e(plan['text'])}</li>"
+        for plan in t["plans"])
+    return f"""<h2 id="next">What's next</h2>
 <ul class="plans">
-{plans}
+{items}
 </ul>
 
-""" if plans else ""
+"""
 
 
 def tool_page(site, tools, i, notes, project=None):
@@ -649,7 +641,7 @@ def tool_page(site, tools, i, notes, project=None):
 <p>{e(t['description'])}</p>
 <p class="cta"><a href="{e(t['link'])}">{e(link_label)}</a> (free)</p>
 {code_line}
-{roadmap_html(t)}<h2>Corporate actions</h2>
+{next_html(t)}<h2>Corporate actions</h2>
 <p class="small">Every update to {e(t['name'])} since it listed, newest first. <a href="../../updates/index.html#glossary">What these mean</a>.</p>
 <ol class="notices">
 {actions}
@@ -722,7 +714,7 @@ def calculators_page(site, project, calculators, notes):
 
 {chr(10).join(groups)}
 
-{roadmap_html(project, calculators)}<h2>Corporate actions</h2>
+{next_html(project, calculators)}<h2>Corporate actions</h2>
 <p class="small">The latest updates to the calculators, newest first. <a href="../updates/index.html">All notices</a>.</p>
 <ol class="notices">
 {actions}

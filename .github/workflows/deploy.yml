@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
   schedule:
     # 03:00 Japan time, after the screener's nightly data refresh (22:30 JST),
-    # so /tools/japanese-stock-screener/ always serves the latest data. Free on a public repo.
+    # so /tools/japanese-stock-screener/ and the live board are up to date. Free on a public repo.
     - cron: "0 18 * * *"
 
 permissions:
@@ -50,6 +50,14 @@ jobs:
         with:
           repository: Tiny-Investment-Tools/drawdown-recovery-calculator
           path: drawdown-recovery-calculator
+      # Guru Trade Alerts has no page to copy. Its full history (fetch-depth: 0)
+      # says when the bot last spotted a new report, for the home page's live board.
+      - name: Get the Guru Trade Alerts history for the live board
+        uses: actions/checkout@v7
+        with:
+          repository: Tiny-Investment-Tools/guru-trades
+          path: guru-trades
+          fetch-depth: 0
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"

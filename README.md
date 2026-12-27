@@ -1,13 +1,17 @@
 # Tiny Investment Tools
 
-The home page for the challenge: one free tool for finance geeks, every day until
-@jpmorgan hires me, starting 10 Dec 2026. Plain HTML on purpose.
+The hub for my personal projects: small, free, open-source tools for finance
+geeks. New ones arrive when they're ready. Plain HTML on purpose.
 
-## Add today's tool
+The home page has a live board (what is running now), every project, what's next
+for each, the latest updates and a short About section.
+
+## Add a project
 
 1. Copy the last entry in `tools.json` and paste it at the end of the list.
 2. Change the fields:
-   - `day`: the next number. `date`: that day's date (`YYYY-MM-DD`).
+   - `date`: the day it launched (`YYYY-MM-DD`). The home page lists the
+     newest first.
    - `slug`: the web address for the tool page, lowercase with dashes,
      e.g. `guru-trade-alerts` becomes `/tools/guru-trade-alerts/`.
      If you ever rename a slug, put the old one in `old_slugs` so old links
@@ -18,7 +22,7 @@ The home page for the challenge: one free tool for finance geeks, every day unti
    - `question` (optional, for calculators): the question it answers, in
      a few words, e.g. `"How long to get back to even?"`. It isn't shown on
      the site at the moment.
-   - `planned_update`: the first update you plan for it, one sentence.
+   - `plans` (optional): what's next for it. See "Plan what's next" below.
    - `stack`: a list, one item per technology.
    - `build_cost` and `running_cost`: plain text, e.g. `"$4 in API credits"`.
    - `prompt`: the starter prompt people can copy.
@@ -29,12 +33,39 @@ The home page for the challenge: one free tool for finance geeks, every day unti
      on X, e.g. `"/cards/reverse-dcf.png"`, and a sentence describing it.
      Without one, X shows a small card with no picture. See "Preview
      pictures for X" below.
-3. Run `python3 build.py`. It tells you in plain words if anything is
-   missing or the day and date don't line up.
+3. Run `python3 build.py`. It tells you in plain words if anything is missing.
 
-The home page list, the day counter, the "coming next" row, the tool page,
-the RSS feed and a "new listing" notice in the corporate actions feed all
-update from that one entry.
+The home page list, the live board, the tool page, the RSS feed and a "new
+listing" notice in the corporate actions feed all update from that one entry.
+
+## Plan what's next
+
+Each project's `plans` in `tools.json` is its roadmap, one sentence per plan:
+
+```json
+"plans": [
+  {"text": "Add inflation, so you can see the cost in today's money."},
+  {"text": "US Senate trades.", "done": "2026-12-15"}
+]
+```
+
+Open plans show as empty boxes under "What's next" on the home page and on the
+tool's own page. When you ship one, add `done` with the date to tick it off, and
+announce it (see below). The home page keeps the latest 5 ticked ones.
+
+## The live board
+
+The board at the top of the home page shows real numbers, worked out each time
+the site builds:
+
+- The screener's company count and last refresh, from its `data/meta.json`.
+- How many new reports Guru Trade Alerts spotted in the last 7 days, from the
+  history of its `state.json`. This needs the repo's full git history.
+- How many projects and updates have shipped, and how many plans are open.
+
+To add another project that keeps running on its own, write a small function
+that returns its latest news and add it to `LIVE` in `build.py`. A project whose
+repo isn't checked out is left off the board.
 
 ## Announce an update
 
@@ -66,8 +97,8 @@ don't need an entry here: their "new listing" notice comes from tools.json.
 ## Tools that are a web page
 
 Every tool gets its own repo in the Tiny-Investment-Tools organization. This
-repo holds only the site around them. If today's tool is a page that runs in the
-browser:
+repo holds only the site around them. If a new tool is a page that runs in
+the browser:
 
 1. Make a new repo for it and put the page in a `web/` folder (an
    `index.html` plus any `.js` and `.css`).
@@ -106,18 +137,20 @@ Every PNG in `cards/` is published at `/cards/`. X keeps a copy of a card
 for about a week, so if you change a picture after posting, use a new file
 name.
 
-## Change the name, X account or domain
+## Change the name, About section, X account or domain
 
 Edit `site.json`:
 
 - `name`: e.g. switch to `"Tiny Finance Tools"`.
 - `x_handle`: your X username without the @. Once set, a "Follow along on X"
   link appears on every page.
-- `base_url`: e.g. `"https://tinyinvestmenttools.com"` once you have the
-  domain. It makes share links and the RSS feed use full addresses.
+- `base_url`: the site's address. It makes share links and the RSS feed use
+  full addresses.
+- `github_url`: where "All the code on GitHub" points.
+- `about`: the About section on the home page, one item per paragraph. Write
+  links as `[words](https://address)`.
 - `image` and `image_alt`: the picture X shows under a link to the home
-  page, made from `cards/home.html`. It says "Hired by JPMorgan: Not yet",
-  so change that line and re-render it the day you're hired.
+  page, made from `cards/projects.html`.
 
 ## Preview and publish
 
@@ -137,6 +170,7 @@ files into `/tools/japanese-stock-screener/`. The deploy workflow fetches the re
 also runs every night at 03:00 Japan time, after the data refresh, so the page
 always has the latest numbers. To preview it locally, clone the screener repo
 into a folder named `screener` here (it's ignored by git) and build as usual.
+For Guru Trade Alerts on the live board, clone `guru-trades` here the same way.
 
 The site is live on GitHub Pages: every push to `main` runs
 `.github/workflows/deploy.yml`, which builds and publishes it in about a minute.

@@ -194,7 +194,7 @@ def page(site, title, body, depth=0, description="", path="", image="", image_al
 {body}
 <footer>
 <p><a href="{root}index.html">{e(site['name'])}</a> &middot; <a href="{root}updates/index.html">Corporate actions</a> &middot; <a href="{e(site['github_url'])}">GitHub</a> &middot; {x_link(site)}<a href="{root}feed.xml">RSS feed</a></p>
-<p>Every tool here is free and open source. Nothing on this site is investment advice.</p>
+<p>Every tool here is free. Nothing on this site is investment advice.</p>
 </footer>
 </body>
 </html>
@@ -506,8 +506,8 @@ def home(site, tools, notes, updates):
 
 {whats_next(site, tools, follow)}
 {updates_section(site, notes)}
-<h2 id="how">Open source, all of it</h2>
-<p>Every project is free, and <a href="{e(site['github_url'])}">all the code is on GitHub</a>, including this site. With each one I also share:</p>
+<h2 id="how">What comes with each project</h2>
+<p>Every project is free to use, and you can <a href="{e(site['github_url'])}">read the code on GitHub</a>, including this site's. With each one I also share:</p>
 <ul>
 <li><b>The tech stack</b> I used to build and run it.</li>
 <li><b>What it cost</b> to build, and what it costs to keep running.</li>
@@ -532,7 +532,7 @@ def tool_page(site, tools, i, notes):
     stack = "\n".join(f"<li>{e(s)}</li>" for s in t["stack"])
     advice = "\n".join(f"<li>{e(a)}</li>" for a in t["advice"])
     link_label = t.get("link_label") or "Get the tool"
-    code_line = (f'<p><a href="{e(t["code_link"])}">Read the code</a> and run your own copy.</p>\n'
+    code_line = (f'<p><a href="{e(t["code_link"])}">Read the code on GitHub</a></p>\n'
                  if t.get("code_link") else "")
 
     plans = "\n".join(plan_html(plan) for plan in
@@ -545,7 +545,7 @@ def tool_page(site, tools, i, notes):
 """ if plans else ""
 
     handle = (site.get("x_handle") or "").lstrip("@")
-    tweet = f"{t['name']}{f' by @{handle}' if handle else ''}: {t['summary']} Free and open source."
+    tweet = f"{t['name']}{f' by @{handle}' if handle else ''}: {t['summary']} Free to use."
     share_params = {"text": tweet}
     if site.get("base_url"):
         share_params["url"] = site["base_url"].rstrip("/") + f"/tools/{t['slug']}/"

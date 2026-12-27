@@ -8,7 +8,7 @@
     ],
     "name": "Guru Trade Alerts",
     "summary": "Get a Telegram message when famous investors or members of Congress buy or sell stocks.",
-    "description": "Watches the SEC 13F filings of investors like Bill Ackman, Seth Klarman and Stanley Druckenmiller, plus the stock trade reports that members of the US House and Senate must file. When something new shows up, it posts a short message to a free Telegram channel saying who bought or sold what. Want to pick your own investors and politicians? Copy the code and run your own.",
+    "description": "Watches the SEC 13F filings of investors like Bill Ackman, Seth Klarman and Stanley Druckenmiller, plus the stock trade reports that members of the US House and Senate must file. When something new shows up, it posts a short message to a free Telegram channel saying who bought or sold what.",
     "link": "https://t.me/GuruTradeAlerts",
     "link_label": "Join the free Telegram channel",
     "code_link": "https://github.com/Tiny-Investment-Tools/guru-trades",

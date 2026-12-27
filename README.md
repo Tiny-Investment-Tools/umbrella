@@ -1,7 +1,7 @@
 # Tiny Investment Tools
 
-The hub for my personal projects: small, free, open-source tools for finance
-geeks. New ones arrive when they're ready. Plain HTML on purpose.
+The hub for my personal projects: small, free tools for finance geeks. New ones
+arrive when they're ready. Plain HTML on purpose.
 
 The home page has a live board (what is running now), every project, what's next
 for each, the latest updates and a short About section.

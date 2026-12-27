@@ -1,7 +1,7 @@
 {
   "_help": "Site-wide settings. Change the name here and it changes everywhere. 'ticker' is the site's own symbol in the corporate actions feed (each tool's is in tools.json). 'about' is the About section on the home page, one item per paragraph; write links as [words](https://address). 'image' is the picture X shows under a link to the home page (made from cards/projects.html).",
   "name": "Tiny Investment Tools",
-  "tagline": "My personal projects: small, free, open-source tools for finance geeks.",
+  "tagline": "My personal projects: small, free tools for finance geeks.",
   "x_handle": "TzarDylan",
   "ticker": "TINY",
   "base_url": "https://tinyinvestmenttools.xyz",
@@ -12,5 +12,5 @@
     "They get built around the day job, so new ones arrive when they're ready rather than on a schedule."
   ],
   "image": "/cards/projects.png",
-  "image_alt": "Tiny Investment Tools: my personal projects. Small, free, open-source tools for finance geeks. Every project comes with the code, the tech stack, what it cost to build and run, a prompt to build your own, and what's next."
+  "image_alt": "Tiny Investment Tools: my personal projects. Small, free tools for finance geeks. Every project comes with the code, the tech stack, what it cost to build and run, a prompt to build your own, and what's next."
 }

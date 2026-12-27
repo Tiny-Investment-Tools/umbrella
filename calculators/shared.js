@@ -149,7 +149,8 @@
         else if (c.ticker.indexOf(t) === 0) tick.push(c);
         else if (w.length > 2 && c.words.indexOf(w) >= 0) name.push(c);
       });
-      var first = function (a, b) { return a.words.indexOf(w) - b.words.indexOf(w) || a.name.length - b.name.length; };
+      var last = function (c) { return c.kind === "none" ? 2 : c.kind === "class" ? 1 : 0; };
+      var first = function (a, b) { return a.words.indexOf(w) - b.words.indexOf(w) || last(a) - last(b) || a.name.length - b.name.length; };
       return exact.concat(w.length > 4 ? name.sort(first).concat(tick) : tick.concat(name.sort(first))).slice(0, 6);
     }
 
@@ -191,10 +192,16 @@
 
     function typed(x) { return x === null ? "" : x.toLocaleString("en-US", { maximumFractionDigits: 3 }); }
 
-    function find(ticker) { return list && list.filter(function (c) { return c.ticker === ticker; })[0]; }
+    function find(ticker) { return list && list.filter(function (c) { return c.ticker === ticker && c.kind !== "none"; })[0]; }
 
     // Fill in the boxes. The old price belonged to something else, so clear it.
     function pick(c) {
+      if (c.kind === "none") {
+        $("co-picks").innerHTML = "";
+        say("The SEC’s data doesn’t have usable recent figures for <b>" + clean(c.name) + "</b> (" + c.ticker + "). " +
+          "Foreign companies file differently, and some US ones are missing. Type its numbers in.");
+        return;
+      }
       var same = c.ticker === picked;
       picked = c.ticker;
       Object.keys(opt.fill).forEach(function (id) {
@@ -219,15 +226,19 @@
       ev.preventDefault();
       load().then(function () {
         if (!list || !box.value.trim()) return;
+        // Only a ticker typed in full is certain. Otherwise move to the list,
+        // where Enter picks the first, so nobody gets a company by surprise.
         var c = matches(box.value)[0];
-        if (c) pick(c);
+        suggest();
+        if (c && c.ticker === box.value.trim().toUpperCase().replace(".", "-")) pick(c);
+        else if (c) $("co-picks").querySelector("button").focus();
         else say("Nothing found for “" + clean(box.value.trim()) + "”. This covers companies on the NYSE, Nasdaq and Cboe that file US " +
-          "annual and quarterly reports. Foreign companies and funds file differently, and the SEC’s data has gaps, so type the numbers in.");
+          "annual and quarterly reports. Type the numbers in instead.");
       });
     });
     root.addEventListener("click", function (ev) {
       var b = ev.target.closest("button[data-co]");
-      if (b) pick(find(b.getAttribute("data-co")));
+      if (b) pick(list.filter(function (c) { return c.ticker === b.getAttribute("data-co"); })[0]);
     });
     $("inputs").addEventListener("input", carry);
 

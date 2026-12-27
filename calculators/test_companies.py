@@ -256,6 +256,11 @@ class File(unittest.TestCase):
         self.assertEqual(sorted(got), ["SOME", "SOME-B"])
         self.assertEqual((got["SOME"]["name"], got["SOME"]["kind"], got["SOME-B"]["kind"]), ("Something Corp", "", "class"))
 
+    def test_a_company_without_figures_is_still_named(self):
+        got = self.build([[1, "Duke Energy CORP", "DUK", "NYSE"], [1, "Duke Energy CORP", "DUKB", "NYSE"]], c1=ordinary(form="20-F"))
+        self.assertEqual(list(got), ["DUK"])
+        self.assertEqual((got["DUK"]["name"], got["DUK"]["kind"], got["DUK"]["shares"]), ("Duke Energy CORP", "none", None))
+
     def test_berkshire_b_shares_are_a_fraction_of_an_a_share(self):
         f = ordinary()
         got = self.build([[1, "Berkshire", "BRK-B", "NYSE"], [1, "Berkshire", "BRK-A", "NYSE"]], c1=f)

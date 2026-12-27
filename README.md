@@ -59,8 +59,9 @@ figures come from SEC filings, through `calculators/companies.py`:
   paid, say). When they don't fit or there's no clear answer, a figure is left
   empty and the visitor is asked to type it in.
 - Banks and insurers get no cash flow or debt. Foreign companies that file a
-  20-F are left out, and so are companies with nothing recent in the SEC's data.
-  In December 2026 that included several big utilities, such as Duke Energy.
+  20-F have no figures, and nor do companies with nothing recent in the SEC's
+  data. In December 2026 that included several big utilities, such as Duke
+  Energy. They stay in the file as `"none"`, so the page can say so.
 - If a run finds far fewer companies than before, it fails and keeps the old file.
 
 To use the box in another calculator, put `<!-- company -->` in its `page.html`

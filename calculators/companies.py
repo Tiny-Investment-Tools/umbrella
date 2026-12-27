@@ -508,8 +508,9 @@ def build(listing, facts_zip, today):
             earlier = f"CIK{PREDECESSOR[cik]:010d}.json" if cik in PREDECESSOR else None
             row = figures(json.loads(z.read(member)), today,
                           json.loads(z.read(earlier)) if earlier in names else None)
-            if not row:
-                continue
+            # Keep the ones without figures too, so the page can say so instead
+            # of offering another company with a similar ticker.
+            row = row or [None] * 6 + ["none"]
             main = tickers[0][0]
             for ticker, name in tickers:
                 if ticker != main and not same_kind(ticker, main):
@@ -534,9 +535,13 @@ def save(rows, today, path=OUT):
                 % (today.isoformat(), json.dumps(COLUMNS, separators=(",", ":")), lines))
 
 
+def with_figures(rows):
+    return [r for r in rows if r[8] != "none"]
+
+
 def report(rows, tried):
     """How complete the figures are, for the job's log."""
-    print(f"{len(rows)} tickers from {tried} companies with figures")
+    print(f"{len(rows)} tickers with figures, from {tried} companies")
     for i, column in enumerate(COLUMNS[3:8], 3):
         can = [r for r in rows if not (r[8] in ("bank", "insurer") and column in ("netDebt", "fcf"))]
         have = sum(1 for r in can if r[i] is not None)
@@ -564,13 +569,14 @@ def main():
         download(FACTS_URL, facts_zip, email)
         with open(listing) as f:
             rows, tried = build(json.load(f), facts_zip, today)
-    report(rows, tried)
+    filled = with_figures(rows)
+    report(filled, tried)
     before = 0
     if os.path.exists(OUT):
         with open(OUT, encoding="utf-8") as f:
-            before = len(json.load(f)["companies"])
-    if len(rows) < max(FEWEST, before * 0.9):
-        sys.exit(f"Only {len(rows)} tickers, down from {before}. Something is off, so companies.json is unchanged.")
+            before = len(with_figures(json.load(f)["companies"]))
+    if len(filled) < max(FEWEST, before * 0.9):
+        sys.exit(f"Only {len(filled)} tickers, down from {before}. Something is off, so companies.json is unchanged.")
     save(rows, today)
     print(f"Wrote {os.path.relpath(OUT)}")
 

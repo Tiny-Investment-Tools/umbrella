@@ -776,7 +776,7 @@ def company_box():
     if not os.path.isfile(COMPANIES):
         return ""
     return f"""<div class="company" data-src="../../calculators/{versioned("companies.json")}">
-<p><label for="co">Fill in a US company:</label> <input id="co" type="text" placeholder="AAPL or Apple" autocapitalize="off" spellcheck="false"> <span class="small">then press Enter</span></p>
+<p><label for="co">Fill in a US company:</label> <input id="co" type="text" placeholder="AAPL or Apple" autocapitalize="off" spellcheck="false"> <span class="small">then press Enter or pick one</span></p>
 <p id="co-picks" class="small"></p>
 <p id="co-said" class="small" role="status"></p>
 </div>

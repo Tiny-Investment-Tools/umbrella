@@ -1,0 +1,23 @@
+name: Trimmed figures for testing
+on:
+  push:
+    paths: [calculators/extract.py]
+permissions:
+  contents: read
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: python calculators/extract.py
+        env:
+          SEC_CONTACT_EMAIL: ${{ secrets.SEC_CONTACT_EMAIL }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: trimmed
+          path: out
+          retention-days: 2

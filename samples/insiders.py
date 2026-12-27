@@ -11,7 +11,7 @@ FROM, TO, RATE = dt.date(2026, 11, 27), dt.date(2026, 12, 26), 7.0  # the SEC al
 lock, slot, stop = threading.Lock(), [0.0], threading.Event()
 
 
-def get(path):
+def get(path, may_miss=False):
     for attempt in range(4):
         if stop.is_set():
             return None
@@ -25,7 +25,7 @@ def get(path):
                 b = r.read()
                 return (gzip.decompress(b) if r.headers.get("Content-Encoding") == "gzip" else b).decode("utf-8", "replace")
         except urllib.error.HTTPError as e:
-            if e.code == 404:
+            if e.code == 404 or (e.code == 403 and may_miss):  # no list on a day EDGAR is closed
                 return ""
             if e.code in (403, 429):
                 print("refused", e.code, path, flush=True); stop.set(); return None
@@ -69,7 +69,7 @@ files, stakes, day = {}, [], FROM
 while day <= TO:
     if day.weekday() < 5:
         q = (day.month + 2) // 3
-        idx = get(f"edgar/daily-index/{day.year}/QTR{q}/form.{day:%Y%m%d}.idx") or ""
+        idx = get(f"edgar/daily-index/{day.year}/QTR{q}/form.{day:%Y%m%d}.idx", may_miss=True) or ""
         for line in idx.splitlines():
             p = re.search(r"(edgar/data/\S+\.txt)\s*$", line)
             if p and re.match(r"4(/A)?\s{3,}", line):
@@ -104,6 +104,8 @@ with ThreadPoolExecutor(6) as ex:
                 codes[t["code"]] = codes.get(t["code"], 0) + 1
             if any(t["code"] in ("P", "S") for t in r["trades"]):
                 kept.append(r)
+        if i == 50 and failed > 25:
+            stop.set(); sys.exit(f"{failed} of the first 50 filings couldn't be read, so stopping here")
         if i % 1000 == 0:
             print(i, "read,", len(kept), "with open-market trades", flush=True)
 os.makedirs("out", exist_ok=True)

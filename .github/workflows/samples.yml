@@ -1,7 +1,7 @@
 name: Insider samples (temporary)
 on:
   push:
-    paths: [samples/probe.py]
+    paths: [samples/insiders.py]
 permissions:
   contents: read
 jobs:
@@ -13,6 +13,11 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - run: python samples/probe.py
+      - run: python samples/insiders.py
         env:
           SEC_CONTACT_EMAIL: ${{ secrets.SEC_CONTACT_EMAIL }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: insiders
+          path: out
+          retention-days: 3

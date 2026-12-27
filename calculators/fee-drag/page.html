@@ -1,0 +1,33 @@
+<blockquote class="epigraph">
+<p>&ldquo;Where are the customers&rsquo; yachts?&rdquo;</p>
+<p class="by">&mdash; Fred Schwed Jr., the title of his 1940 book</p>
+</blockquote>
+<p id="epigraph-note" hidden>The joke is older than the book. In 1885 a visitor at Newport was shown the fine yachts in the harbour, told they belonged to brokers, and asked where the customers&rsquo; yachts were. Schwed, a broker who had lost much of his money in the 1929 crash, made it the title of his book about Wall Street.</p>
+
+<p>Fund and adviser fees are quoted as a small percentage a year, so they look harmless. But they come out of your whole balance every year, and the money they take never gets to grow. Compare two fees side by side and see what the gap adds up to.</p>
+
+<form id="inputs" autocomplete="off">
+<table class="inputs">
+<tr><th><label for="a">Starting amount</label></th><td><input id="a" name="a" type="text" inputmode="decimal" spellcheck="false" value="10000"></td></tr>
+<tr><th><label for="m">Added each month</label></th><td><input id="m" name="m" type="text" inputmode="decimal" spellcheck="false" value="500"></td></tr>
+<tr><th><label for="y">Years</label></th><td><input id="y" name="y" type="text" inputmode="numeric" spellcheck="false" value="30"></td></tr>
+<tr><th><label for="r">Return before fees</label></th><td><input id="r" name="r" type="text" inputmode="decimal" spellcheck="false" value="7"> <span class="small">% a year</span></td></tr>
+<tr><th><label for="fa">Fee A</label></th><td><input id="fa" name="fa" type="text" inputmode="decimal" spellcheck="false" value="1"> <span class="small">% a year; e.g. an adviser (<button type="button" class="as-link" data-fee="fa" data-v="1">1%</button>) or the average stock fund (<button type="button" class="as-link" data-fee="fa" data-v="0.4">0.40%</button>)</span></td></tr>
+<tr><th><label for="fb">Fee B</label></th><td><input id="fb" name="fb" type="text" inputmode="decimal" spellcheck="false" value="0.05"> <span class="small">% a year; e.g. an index fund (<button type="button" class="as-link" data-fee="fb" data-v="0.05">0.05%</button>)</span></td></tr>
+</table>
+<p class="small tip">Add up every yearly fee you pay on the money: the fund&rsquo;s expense ratio, an adviser&rsquo;s or platform&rsquo;s fee. You can type the layers as a sum, like 0.2 + 0.75 + 0.25. Use one currency for everything; amounts can be typed as 10k or $1.5m, and the arrow keys nudge a number.</p>
+<p class="small">The examples are averages, not quotes. In 2024 the average dollar in a US stock mutual fund paid 0.40% a year, and the average dollar in an index stock mutual fund 0.05% (Investment Company Institute, 2025). Many advisers charge around 1% on top.</p>
+</form>
+
+<h2>What the fees cost you</h2>
+<div id="result" aria-live="polite"></div>
+<p class="actions"><button type="button" id="copy">Copy the answer</button> <button type="button" id="share">Copy a link to these numbers</button> <span id="shared" class="small" role="status"></span></p>
+
+<h2>Year by year</h2>
+<p class="small">Your balance with each fee. The gap is how far apart they are.</p>
+<div id="years"></div>
+
+<h2>How it works</h2>
+<p>Each month your balance earns a twelfth of the yearly return (compounded), the fund takes its share of the fee, and then your monthly addition goes in. Over a year the fee takes the fee percentage of your balance. The calculator runs the same months three times: with fee A, with fee B and with no fee at all.</p>
+<p>The cost of a fee has two parts: the money it takes each year, and the growth that money would have earned if it had stayed invested. Over long periods the second part is often bigger than the first.</p>
+<p class="small">The return is the same every year and before inflation and taxes. Real markets go up and down, but the fee is taken every year either way, so the share of your money it costs stays much the same.</p>

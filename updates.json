@@ -1,6 +1,14 @@
 [
   {
     "date": "2026-12-27",
+    "tools": ["calculators"],
+    "action": "merger",
+    "headline": "Four calculators merge into one project.",
+    "text": "Reverse DCF, Expected Return, Fee Drag and Drawdown Recovery now share a Calculators page, with links to jump from one to the next. Their addresses haven't changed, so links you've saved or shared still work.",
+    "quip": "Synergies are expected. No jobs were lost, as there were none."
+  },
+  {
+    "date": "2026-12-27",
     "tools": ["site"],
     "action": "guidance",
     "headline": "Guidance withdrawn: a tool every day becomes tools when they're ready.",

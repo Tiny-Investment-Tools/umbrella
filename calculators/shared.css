@@ -1,0 +1,75 @@
+/* The look every calculator shares, on top of the site's style.css. Habits
+   borrowed from printed annual reports: losses in red ink, the total
+   double-underlined, asides as footnotes. */
+body { font-variant-numeric: tabular-nums lining-nums; }
+
+.epigraph { margin: 0.4em auto 1.6em; max-width: 30em; text-align: center; font-style: italic; }
+.epigraph[role="button"] { cursor: help; }
+.epigraph p { margin: 0; }
+.epigraph .by { font-style: normal; font-size: 0.85em; margin-top: 0.25em; }
+.epigraph[role="button"]:hover .by, .epigraph[role="button"]:focus .by { text-decoration: underline dotted; }
+.epigraph:focus { outline: none; }
+.epigraph:focus-visible { outline: 2px solid #00e; outline-offset: 4px; }
+#epigraph-note { max-width: 32em; margin: -1em auto 1.6em; font-size: 0.85em; text-align: center; color: #333; }
+
+table.inputs input[type="text"] {
+  font: inherit; width: 7.5em; padding: 0.12em 0.35em; text-align: right;
+  border: 1px solid #888; border-radius: 0; background: #fff; color: #000;
+}
+table.inputs input:focus, button:focus-visible { outline: 2px solid #00e; outline-offset: 1px; }
+.live { color: #555; }
+
+table.inputs th { width: 14em; font-weight: normal; border-bottom: 1px solid #ccc; }
+.answer { font-size: 1.25em; margin: 0.6em 0; }
+.answer b { font-size: 1.3em; }
+.warn { color: #a00; }
+table.grid td, table.grid th { text-align: right; }
+table.grid td.base { font-weight: bold; background: #f4f4f4; }
+table.years td, table.years th { text-align: right; }
+table.years td:first-child, table.years th:first-child { text-align: left; }
+table.cost.facts th { width: 12em; }
+table.facts td { text-align: right; }
+table.facts { margin-bottom: 0.6em; }
+
+.loss { color: #a00; }
+.total { border-bottom: 3px double #000; padding: 0 0.05em; }
+
+sup.fn { font-size: 0.7em; line-height: 0; }
+sup.fn a { text-decoration: none; padding: 0 0.1em; }
+.notes { margin-top: 1.2em; position: relative; padding-top: 0.6em; }
+.notes::before { content: ""; position: absolute; top: 0; left: 0; width: 8em; border-top: 1px solid #000; }
+.note { font-size: 0.85em; line-height: 1.4; margin: 0.4em 0; padding: 0.1em 0.2em; }
+.note .sym { font-weight: bold; }
+.note.fresh { animation: marker 3.5s ease-out; }
+@keyframes marker { 0%, 30% { background: #fff1a6; } 100% { background: transparent; } }
+
+button.as-link {
+  font: inherit; color: #00e; background: none; border: 0; padding: 0;
+  text-decoration: underline; cursor: pointer; text-align: inherit;
+}
+table.grid td button.as-link { color: inherit; text-decoration: none; width: 100%; text-align: right; }
+table.grid td:hover { background: #f1f1f1; }
+table.grid td:hover button.as-link { text-decoration: underline; }
+.actions { margin-top: 1em; }
+#found { text-align: center; margin-top: 2em; }
+
+@media (max-width: 500px) {
+  table.inputs th { width: auto; }
+  table.inputs td .small { display: block; }
+  table.grid td, table.grid th { padding: 0.3em 0.25em; font-size: 0.9em; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .note.fresh { animation: none; background: #fff1a6; }
+}
+
+/* A clean sheet to print, or hand to whoever needs to see it. */
+@media print {
+  .crumbs, .calcs, .actions, .tip, .nav, #found, footer p:first-child { display: none; }
+  table.inputs input { border: 0; padding: 0; text-align: left; }
+  .note.fresh { animation: none; }
+  button.as-link { color: #000; text-decoration: none; }
+  a { color: #000; text-decoration: none; }
+  h2 { break-after: avoid; }
+  tr { break-inside: avoid; }
+}

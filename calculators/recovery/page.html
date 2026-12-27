@@ -1,0 +1,39 @@
+<blockquote class="epigraph">
+<p>&ldquo;Rule No.&nbsp;1: Never lose money. Rule No.&nbsp;2: Never forget rule No.&nbsp;1.&rdquo;</p>
+<p class="by">&mdash; Warren Buffett</p>
+</blockquote>
+
+<p>This one is for everybody else. A loss takes a bigger gain to undo than it took away: down 50%, you need +100% just to get back where you were. Put in what your investment was worth at its high and what it's worth now, and see the gain you need, how long it might take, and what adding or taking out money each month does to that.</p>
+
+<form id="inputs" autocomplete="off">
+<table class="inputs">
+<tr><th><label for="p">It was worth, at its high</label></th><td><input id="p" name="p" type="text" inputmode="decimal" spellcheck="false" value="100,000"></td></tr>
+<tr><th><label for="n">It's worth now</label></th><td><input id="n" name="n" type="text" inputmode="decimal" spellcheck="false" value="60,000"></td></tr>
+<tr><th><label for="d">So it's down</label></th><td><input id="d" name="d" type="text" inputmode="decimal" spellcheck="false" value="40"> <span class="small">% from the high. Change this or the two amounts; the other follows.</span></td></tr>
+<tr><th><label for="r">Return from here</label></th><td><input id="r" name="r" type="text" inputmode="decimal" spellcheck="false" value="7"> <span class="small">% a year, after fees, with dividends reinvested</span></td></tr>
+<tr><th><label for="c">Each month I</label></th><td><select id="dir" name="dir" aria-label="Add or take out"><option value="add">add</option><option value="take">take out</option></select> <input id="c" name="c" type="text" inputmode="decimal" spellcheck="false" value="0"> <span class="small">optional</span></td></tr>
+<tr><th><label for="i">Inflation</label></th><td><input id="i" name="i" type="text" inputmode="decimal" spellcheck="false" value="0"> <span class="small">% a year. Leave at 0 to count plain money; try 3 to count what it buys.</span></td></tr>
+</table>
+<p class="small tip">Type amounts however you like: 62000, 62,000, $62k or 1.2m. The arrow keys nudge a number up or down; hold Shift for bigger steps. Use one currency for everything.</p>
+</form>
+
+<h2>Getting back to even</h2>
+<div id="result" aria-live="polite"></div>
+<p class="actions"><button type="button" id="copy">Copy the answer</button> <button type="button" id="share">Copy a link to these numbers</button> <span id="shared" class="small" role="status"></span></p>
+
+<h2>Losses, and the gains that undo them</h2>
+<p class="small">The deeper the fall, the faster the gain you need grows. Click a fall to try it.</p>
+<div id="ladder"></div>
+
+<h2>Year by year</h2>
+<div id="years"></div>
+
+<h2>Famous falls, and how long they really took</h2>
+<p class="small">Index and share prices from the closing high to the closing low, then the first close back above the old high. Prices only: with dividends reinvested, most recoveries were quicker. Click one to put its fall in the calculator.</p>
+<div id="history"></div>
+
+<h2>How it works</h2>
+<p>To get from what it's worth now back to the old high, the value has to grow by the high divided by now, minus one. That's why losses and gains aren't mirror images: after a 50% fall, half the money is gone, so what's left has to double.</p>
+<p>The time is that growth at a steady yearly return, worked out month by month. If you add money each month, your balance gets back to the old high sooner, though partly with new money; if you take money out, it takes longer, and it may never get back. With inflation, the old high rises each year by the inflation rate, so you see when your money buys what it used to.</p>
+<p>A rough check in your head: at 7% a year, money doubles about every 10 years (72 divided by the return, the rule of 72). A 50% fall needs one doubling, so about 10 years.</p>
+<p class="small">Markets don't rise at a steady rate, so treat the time as a middle guess, not a promise. And a market index replaces its failures with new companies, while a single share doesn't have to come back at all.</p>

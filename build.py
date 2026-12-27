@@ -1,4 +1,4 @@
-"""Build the static site from site.json and tools.json into public/.
+"""Build the static site from site.json, tools.json and calculators/ into public/.
 
     python3 build.py
 
@@ -24,16 +24,10 @@ OUT = os.path.join(HERE, "public")
 SCREENER = os.environ.get("SCREENER_DIR") or os.path.join(HERE, "screener")
 SCREENER_PATH = "tools/japanese-stock-screener"  # the page lives at /tools/japanese-stock-screener/
 SCREENER_DATA = ["screener.json", "fields.json", "meta.json"]
-# Every other tool that is a web page also lives in its own repo. The deploy
-# workflow checks each one out into the folder named here, and the build copies
-# that repo's web/ folder to /tools/<path>/. Locally, clone the repo into that
-# folder (git ignores it). Map: page path under /tools/ -> checkout folder.
-APPS = {
-    "reverse-dcf": "reverse-dcf-calculator",
-    "expected-return": "expected-return-calculator",
-    "fee-drag": "fee-drag-calculator",
-    "recovery": "drawdown-recovery-calculator",
-}
+# The calculators are one project and live in this repo. calculators.json
+# describes them, shared.js and shared.css are what they have in common, and
+# each one's own page is in calculators/<path>/, published at /tools/<path>/.
+CALCULATORS = os.path.join(HERE, "calculators")
 # Guru Trade Alerts has no page to copy, but its history says when the bot last
 # spotted a new report, for the live board on the home page. It needs the full
 # git history, not a shallow clone.
@@ -42,6 +36,8 @@ GURU = os.environ.get("GURU_DIR") or os.path.join(HERE, "guru-trades")
 CARDS = os.path.join(HERE, "cards")
 REQUIRED = ["date", "slug", "name", "summary", "description", "link", "stack",
             "build_cost", "running_cost", "prompt", "advice"]
+CALCULATOR_REQUIRED = ["path", "date", "ticker", "name", "short", "question", "summary",
+                       "example", "description", "prompt", "advice"]
 UPDATE_REQUIRED = ["date", "tools", "action", "headline", "text"]
 # Updates are announced like a company's corporate actions. Each kind of
 # update in updates.json gets a market name and a one-line meaning, shown on
@@ -52,6 +48,7 @@ ACTIONS = {
     "special-dividend": ("Special dividend", "A bigger new feature than usual."),
     "acquisition": ("Acquisition", "A tool takes on a whole new source of data."),
     "restatement": ("Restatement", "Something was wrong. Now it isn't."),
+    "merger": ("Merger", "Separate tools become one project."),
     "spin-off": ("Spin-off", "Part of the site moves out into a repo of its own."),
     "name-change": ("Name change", "Same thing, better name."),
     "guidance": ("Guidance", "A change to the plan."),
@@ -110,7 +107,9 @@ def load():
     if os.path.exists(os.path.join(HERE, "updates.json")):
         with open(os.path.join(HERE, "updates.json")) as f:
             updates = json.load(f)
-    return site, tools, updates
+    with open(os.path.join(CALCULATORS, "calculators.json")) as f:
+        project = json.load(f)
+    return site, tools, updates, project
 
 
 def is_date(text):
@@ -119,6 +118,16 @@ def is_date(text):
         return True
     except (TypeError, ValueError):
         return False
+
+
+def check_plans(label, plans):
+    problems = []
+    for plan in plans:
+        if not isinstance(plan, dict) or not plan.get("text"):
+            problems.append(f"{label}: each plan needs a 'text'")
+        elif "done" in plan and not is_date(plan["done"]):
+            problems.append(f"{label}: a plan's 'done' must be a date like 2026-12-15")
+    return problems
 
 
 def check(tools):
@@ -138,13 +147,56 @@ def check(tools):
             slugs.add(t["slug"])
         if t.get("date") and not is_date(t["date"]):
             problems.append(f"{label}: date must look like 2026-12-10")
-        for plan in t.get("plans", []):
-            if not isinstance(plan, dict) or not plan.get("text"):
-                problems.append(f"{label}: each plan needs a 'text'")
-            elif "done" in plan and not is_date(plan["done"]):
-                problems.append(f"{label}: a plan's 'done' must be a date like 2026-12-15")
+        problems += check_plans(label, t.get("plans", []))
     if problems:
         sys.exit("tools.json has problems:\n  " + "\n  ".join(problems))
+
+
+def check_calculators(project):
+    """Stop the build with a plain message if calculators.json has a mistake."""
+    problems = check_plans("plans", project.get("plans", []))
+    paths = []
+    for c in (c for g in project["groups"] for c in g["calculators"]):
+        label = c.get("name") or c.get("path") or "a calculator"
+        for key in CALCULATOR_REQUIRED:
+            if c.get(key) in ("", [], None):
+                problems.append(f"{label}: missing '{key}'")
+        if c.get("date") and not is_date(c["date"]):
+            problems.append(f"{label}: date must look like 2026-12-12")
+        if c.get("path"):
+            if c["path"] in paths:
+                problems.append(f"{label}: path '{c['path']}' is used twice")
+            paths.append(c["path"])
+            for name in ("page.html", "app.js"):
+                if not os.path.isfile(os.path.join(CALCULATORS, c["path"], name)):
+                    problems.append(f"{label}: no calculators/{c['path']}/{name}")
+    for plan in project.get("plans", []):
+        for path in plan.get("for", []) if isinstance(plan, dict) else []:
+            if path not in paths:
+                problems.append(f"plans: '{path}' isn't a calculator's path")
+    if problems:
+        sys.exit("calculators/calculators.json has problems:\n  " + "\n  ".join(problems))
+
+
+def expand_calculators(site, project):
+    """Turn calculators.json into tools like those in tools.json. Returns the
+    project itself and its calculators, in page order. Each one's slug is its
+    path plus -about: that's its page of notes, next to the calculator."""
+    calculators = []
+    for group in project["groups"]:
+        for c in group["calculators"]:
+            path = c["path"]
+            calculators.append(dict(
+                c, slug=f"{path}-about", link=f"/tools/{path}/", link_label="Open the calculator",
+                code_link=f"{site['github_url']}/umbrella/tree/main/calculators/{path}",
+                plans=[p for p in project.get("plans", []) if path in p.get("for", [])],
+                **{key: project[key] for key in ("stack", "build_cost", "running_cost")}))
+    return dict(project, slug="calculators", url="calculators/"), calculators
+
+
+def home_of(t):
+    """Where a tool's page is, from the site root."""
+    return t.get("url") or f"tools/{t['slug']}/"
 
 
 def check_updates(tools, updates):
@@ -159,7 +211,7 @@ def check_updates(tools, updates):
                 problems.append(f"{label}: missing '{key}'")
         for slug in u.get("tools") or []:
             if slug not in slugs:
-                problems.append(f"{label}: '{slug}' isn't a tool slug in tools.json (or \"site\")")
+                problems.append(f"{label}: '{slug}' isn't a tool's slug, a calculator's path plus -about, \"calculators\" or \"site\"")
         if u.get("action") and u["action"] not in kinds:
             problems.append(f"{label}: action must be one of {', '.join(kinds)}")
         if not is_date(u.get("date")):
@@ -170,13 +222,16 @@ def check_updates(tools, updates):
 
 # ------------------------------------------------------------------ templates
 
-def page(site, title, body, depth=0, description="", path="", image="", image_alt=""):
+def page(site, title, body, depth=0, description="", path="", image="", image_alt="",
+         css=(), js=()):
     root = "../" * depth
     full_title = title if title == site["name"] else f"{title} - {site['name']}"
     desc = description or site["tagline"]
     url = (site.get("base_url") or "").rstrip("/")
     og_url = f'<meta property="og:url" content="{e(url + "/" + path)}">\n' if url else ""
     card = social_card(site, image, image_alt or full_title)
+    styles = "".join(f'<link rel="stylesheet" href="{e(src)}">\n' for src in css)
+    scripts = "".join(f'<script src="{e(src)}"></script>\n' for src in js)
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -188,7 +243,7 @@ def page(site, title, body, depth=0, description="", path="", image="", image_al
 <meta property="og:description" content="{e(desc)}">
 <meta property="og:type" content="website">
 {og_url}{card}<link rel="stylesheet" href="{root}style.css">
-<link rel="alternate" type="application/rss+xml" title="{e(site['name'])}" href="{root}feed.xml">
+{styles}<link rel="alternate" type="application/rss+xml" title="{e(site['name'])}" href="{root}feed.xml">
 </head>
 <body>
 {body}
@@ -196,7 +251,7 @@ def page(site, title, body, depth=0, description="", path="", image="", image_al
 <p><a href="{root}index.html">{e(site['name'])}</a> &middot; <a href="{root}updates/index.html">Corporate actions</a> &middot; <a href="{e(site['github_url'])}">GitHub</a> &middot; {x_link(site)}<a href="{root}feed.xml">RSS feed</a></p>
 <p>Every tool here is free. Nothing on this site is investment advice.</p>
 </footer>
-</body>
+{scripts}</body>
 </html>
 """
 
@@ -211,12 +266,12 @@ def social_card(site, image, alt):
     if not image:
         return tags + '<meta name="twitter:card" content="summary">\n'
     src = (site.get("base_url") or "").rstrip("/") + image
+    tags += f'<meta property="og:image" content="{e(src)}">\n'
     size = png_size(os.path.join(OUT, image.lstrip("/")))
     if size:
         tags += (f'<meta property="og:image:width" content="{size[0]}">\n'
                  f'<meta property="og:image:height" content="{size[1]}">\n')
-    return tags + f"""<meta property="og:image" content="{e(src)}">
-<meta property="og:image:alt" content="{e(alt)}">
+    return tags + f"""<meta property="og:image:alt" content="{e(alt)}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="{e(src)}">
 <meta name="twitter:image:alt" content="{e(alt)}">
@@ -309,7 +364,7 @@ LIVE = {
 }
 
 
-def live_board(site, tools, updates):
+def live_board(site, tools, projects, updates):
     """The board at the top of the home page: what is running and what's next."""
     rows = []
     for t in reversed(tools):
@@ -318,11 +373,11 @@ def live_board(site, tools, updates):
             rows.append((sym_html(site, t, ""), news))
         elif t["slug"] in LIVE:
             print(f"Left {t['name']} off the live board: no checkout of its repo here")
-    since = nice_date(tools[0]["date"])
+    since = nice_date(min(t["date"] for t in tools))
     rows.append((sym_html(site, None, ""),
-                 f'{len(tools)} projects live and <a href="#updates">{len(updates)} updates</a> '
+                 f'{len(tools)} tools live and <a href="#updates">{len(updates)} updates</a> '
                  f"shipped since {e(since)}"))
-    ahead = sum(1 for t in tools for plan in t.get("plans", []) if "done" not in plan)
+    ahead = sum(1 for t in projects for plan in t.get("plans", []) if "done" not in plan)
     if ahead:
         rows.append(('<span class="sym">NEXT</span>',
                      f'<a href="#next">{ahead} improvement{"" if ahead == 1 else "s"} planned</a>, '
@@ -343,14 +398,20 @@ def plan_html(plan, prefix=""):
     return f"<li>{prefix}{e(plan['text'])}</li>"
 
 
-def whats_next(site, tools, follow):
+def plan_label(t, plan, calculators, root):
+    """What a plan is for: its project, or the calculators it names."""
+    named = [c for c in calculators if c["path"] in plan.get("for", [])]
+    links = [f'<a href="{root}tools/{e(c["path"])}/index.html">{e(c["short"])}</a>' for c in named]
+    return (" and ".join(links) or f'<a href="{root}{e(home_of(t))}index.html">{e(t["name"])}</a>') + ": "
+
+
+def whats_next(projects, calculators, follow):
     """The home page's roadmap: open plans first, then the latest finished ones."""
-    plans = [(t, plan) for t in reversed(tools) for plan in t.get("plans", [])]
+    plans = [(t, plan) for t in reversed(projects) for plan in t.get("plans", [])]
     todo = [x for x in plans if "done" not in x[1]]
     done = sorted((x for x in plans if "done" in x[1]), key=lambda x: x[1]["done"], reverse=True)
-    items = "\n".join(
-        plan_html(plan, f'<a href="tools/{e(t["slug"])}/index.html">{e(t["name"])}</a>: ')
-        for t, plan in todo + done[:HOME_DONE])
+    items = "\n".join(plan_html(plan, plan_label(t, plan, calculators, ""))
+                      for t, plan in todo + done[:HOME_DONE])
     hear = f"{follow} or <a href=\"feed.xml\">by RSS</a>" if follow else 'Follow <a href="feed.xml">by RSS</a>'
     return f"""<h2 id="next">What's next</h2>
 <ul class="plans">
@@ -373,14 +434,14 @@ def sym_html(site, tool, root):
     """A tool's symbol, linked to its page; or the site's own for None."""
     if tool is None:
         return f'<span class="sym">{e(ticker(site, None))}</span>'
-    return (f'<a class="sym" href="{root}tools/{e(tool["slug"])}/index.html" '
+    return (f'<a class="sym" href="{root}{e(home_of(tool))}index.html" '
             f'title="{e(tool["name"])}">{e(ticker(site, tool))}</a>')
 
 
-def notices(tools, updates):
-    """Every corporate action, newest first: each tool's listing (from
-    tools.json) and each update (from updates.json, written newest first)."""
-    by_slug = {t["slug"]: t for t in tools}
+def notices(tools, project, updates):
+    """Every corporate action, newest first: each tool's listing (from its own
+    entry) and each update (from updates.json, written newest first)."""
+    by_slug = {t["slug"]: t for t in tools + [project]}
     out = []
     for i, t in enumerate(tools):
         out.append({"date": t["date"], "tools": [t], "action": "listing",
@@ -464,12 +525,25 @@ def updates_page(site, tools, notes):
                 path="updates/", image=site.get("image", ""), image_alt=site.get("image_alt", ""))
 
 
-def home(site, tools, notes, updates):
+def project_row(site, t, calculators):
+    """A project on the home page. The Calculators row lists each calculator."""
+    inside = ""
+    if t["slug"] == "calculators":
+        inside = "\n<ul class=\"inside\">\n" + "\n".join(
+            f'<li><a href="tools/{e(c["path"])}/index.html">{e(c["short"])}</a>: {e(c["question"])}</li>'
+            for c in calculators) + "\n</ul>"
+    return f"""<tr>
+<td class="date">{e(nice_date(t['date']))}</td>
+<td><a href="{e(home_of(t))}index.html">{e(t['name'])}</a> <span class="sym">{e(ticker(site, t))}</span><br><span class="small">{e(t['summary'])}</span>{inside}</td>
+</tr>"""
+
+
+def home(site, tools, projects, calculators, notes, updates):
     newest = tools[-1]
     follow = x_link(site, "Follow along on X").replace(" &middot; ", "")
 
-    links = [f'<a href="tools/{e(newest["slug"])}/index.html">Latest project: {e(newest["name"])}</a>',
-             '<a href="#projects">All projects</a>',
+    links = [f'<a href="tools/{e(newest["slug"])}/index.html">Latest tool: {e(newest["name"])}</a>',
+             '<a href="calculators/index.html">Calculators</a>',
              '<a href="#next">What\'s next</a>',
              '<a href="#updates">Corporate actions (latest updates)</a>',
              '<a href="#about">About me</a>',
@@ -479,10 +553,7 @@ def home(site, tools, notes, updates):
     links.append('<a href="feed.xml">Get new projects and updates by RSS</a>')
     link_list = "\n".join(f"<li>{l}</li>" for l in links)
 
-    rows = "\n".join(f"""<tr>
-<td class="date">{e(nice_date(t['date']))}</td>
-<td><a href="tools/{e(t['slug'])}/index.html">{e(t['name'])}</a> <span class="sym">{e(ticker(site, t))}</span><br><span class="small">{e(t['summary'])}</span></td>
-</tr>""" for t in reversed(tools))
+    rows = "\n".join(project_row(site, t, calculators) for t in reversed(projects))
     about = "\n".join(f"<p>{linked(p)}</p>" for p in site["about"])
 
     body = f"""<header>
@@ -490,7 +561,7 @@ def home(site, tools, notes, updates):
 <p class="tagline">{e(site['tagline'])}</p>
 </header>
 
-{live_board(site, tools, updates)}
+{live_board(site, tools, projects, updates)}
 
 <ul class="links">
 {link_list}
@@ -504,7 +575,7 @@ def home(site, tools, notes, updates):
 </tbody>
 </table>
 
-{whats_next(site, tools, follow)}
+{whats_next(projects, calculators, follow)}
 {updates_section(site, notes)}
 <h2 id="how">What comes with each project</h2>
 <p>Every project is free to use, and you can <a href="{e(site['github_url'])}">read the code on GitHub</a>, including this site's. With each one I also share:</p>
@@ -523,7 +594,22 @@ def home(site, tools, notes, updates):
                 image_alt=site.get("image_alt", ""))
 
 
-def tool_page(site, tools, i, notes):
+def roadmap_html(t, calculators=()):
+    """A tool's own plans, open ones first, or nothing if it has none. The
+    Calculators page passes its calculators, to say which each plan is for."""
+    plans = "\n".join(plan_html(plan, plan_label(t, plan, calculators, "../") if calculators else "")
+                      for plan in
+                      sorted(t.get("plans", []), key=lambda plan: "done" in plan))
+    return f"""<h2 id="roadmap">Roadmap</h2>
+<ul class="plans">
+{plans}
+</ul>
+
+""" if plans else ""
+
+
+def tool_page(site, tools, i, notes, project=None):
+    """The page of notes about tools[i]. `project` is the one it is part of."""
     t = tools[i]
     mine = [n for n in notes if t in n["tools"]]
     actions = "\n".join(notice_html(site, n, "../../") for n in mine)
@@ -535,15 +621,6 @@ def tool_page(site, tools, i, notes):
     code_line = (f'<p><a href="{e(t["code_link"])}">Read the code on GitHub</a></p>\n'
                  if t.get("code_link") else "")
 
-    plans = "\n".join(plan_html(plan) for plan in
-                      sorted(t.get("plans", []), key=lambda plan: "done" in plan))
-    roadmap = f"""<h2>Roadmap</h2>
-<ul class="plans">
-{plans}
-</ul>
-
-""" if plans else ""
-
     handle = (site.get("x_handle") or "").lstrip("@")
     tweet = f"{t['name']}{f' by @{handle}' if handle else ''}: {t['summary']} Free to use."
     share_params = {"text": tweet}
@@ -554,11 +631,14 @@ def tool_page(site, tools, i, notes):
     nav = []
     if prev_t:
         nav.append(f'<a href="../{e(prev_t["slug"])}/index.html">&larr; {e(prev_t["name"])}</a>')
-    nav.append('<a href="../../index.html#projects">All projects</a>')
+    nav.append(f'<a href="../../{e(home_of(project))}index.html">All {e(project["name"].lower())}</a>' if project
+               else '<a href="../../index.html#projects">All projects</a>')
     if next_t:
         nav.append(f'<a href="../{e(next_t["slug"])}/index.html">{e(next_t["name"])} &rarr;</a>')
 
-    body = f"""<p class="crumbs"><a href="../../index.html">{e(site['name'])}</a> &rsaquo; {e(t['name'])}</p>
+    inside = (f'<a href="../../{e(home_of(project))}index.html">{e(project["name"])}</a> &rsaquo; '
+              if project else "")
+    body = f"""<p class="crumbs"><a href="../../index.html">{e(site['name'])}</a> &rsaquo; {inside}{e(t['name'])}</p>
 <header>
 <h1>{e(t['name'])}</h1>
 <p class="small">Launched {e(nice_date(t['date']))}</p>
@@ -568,7 +648,7 @@ def tool_page(site, tools, i, notes):
 <p>{e(t['description'])}</p>
 <p class="cta"><a href="{e(t['link'])}">{e(link_label)}</a> (free)</p>
 {code_line}
-{roadmap}<h2>Corporate actions</h2>
+{roadmap_html(t)}<h2>Corporate actions</h2>
 <p class="small">Every update to {e(t['name'])} since it listed, newest first. <a href="../../updates/index.html#glossary">What these mean</a>.</p>
 <ol class="notices">
 {actions}
@@ -610,6 +690,102 @@ document.getElementById("copy").addEventListener("click", function () {{
     return page(site, t["name"], body, depth=2, description=t["summary"],
                 path=f"tools/{t['slug']}/", image=t.get("image", ""),
                 image_alt=t.get("image_alt", ""))
+
+
+# --------------------------------------------------------------- calculators
+
+def calculators_page(site, project, calculators, notes):
+    """/calculators/: every calculator, grouped by what it helps with."""
+    by_path = {c["path"]: c for c in calculators}
+    groups = []
+    for group in project["groups"]:
+        items = "\n".join(f"""<li>
+<p><a class="open" href="../tools/{e(c['path'])}/index.html">{e(c['name'])}</a> <span class="sym">{e(c['ticker'])}</span></p>
+<p class="ask">{e(c['question'])}</p>
+<p class="small">For example: {e(c['example'])} <a href="../{e(home_of(by_path[c['path']]))}index.html">How it was built</a>.</p>
+</li>""" for c in group["calculators"])
+        groups.append(f"""<h2>{e(group['title'])}</h2>
+<ul class="shelf">
+{items}
+</ul>""")
+    mine = [n for n in notes if any(t is project or t in calculators for t in n["tools"])]
+    actions = "\n".join(notice_html(site, n, "../") for n in mine[:HOME_NOTICES])
+    stack = "\n".join(f"<li>{e(x)}</li>" for x in project["stack"])
+    body = f"""<p class="crumbs"><a href="../index.html">{e(site['name'])}</a> &rsaquo; {e(project['name'])}</p>
+<header>
+<h1>{e(project['name'])}</h1>
+<p class="tagline">{e(project['tagline'])}</p>
+</header>
+
+<p>{e(project['description'])}</p>
+
+{chr(10).join(groups)}
+
+{roadmap_html(project, calculators)}<h2>Corporate actions</h2>
+<p class="small">The latest updates to the calculators, newest first. <a href="../updates/index.html">All notices</a>.</p>
+<ol class="notices">
+{actions}
+</ol>
+
+<h2>How they're built</h2>
+<ul>
+{stack}
+</ul>
+<table class="cost">
+<tr><th>To build</th><td>{e(project['build_cost'])}</td></tr>
+<tr><th>To run</th><td>{e(project['running_cost'])}</td></tr>
+</table>
+<p><a href="{e(site['github_url'])}/umbrella/tree/main/calculators">Read the code on GitHub</a>. Each calculator also has a page with the prompt that builds it and what I learned making it.</p>"""
+    return page(site, project["name"], body, depth=1, description=project["summary"],
+                path="calculators/", image=project.get("image", ""),
+                image_alt=project.get("image_alt", ""))
+
+
+def calculator_page(site, project, calculators, t):
+    """/tools/<path>/: the calculator itself, around its own page.html."""
+    folder = os.path.join(CALCULATORS, t["path"])
+    with open(os.path.join(folder, "page.html")) as f:
+        content = f.read().strip()
+    tabs = " ".join(
+        f'<b aria-current="page">{e(c["short"])}</b>' if c is t
+        else f'<a href="../{e(c["path"])}/index.html">{e(c["short"])}</a>' for c in calculators)
+    body = f"""<p class="crumbs"><a href="../../index.html">{e(site['name'])}</a> &rsaquo; <a href="../../calculators/index.html">{e(project['name'])}</a> &rsaquo; {e(t['short'])}</p>
+<nav class="calcs" aria-label="{e(project['name'])}">{tabs}</nav>
+<header>
+<h1>{e(t['name'])}</h1>
+<p class="tagline">{e(t['question'])}</p>
+</header>
+
+{content}
+
+<p class="nav"><a href="../{e(t['slug'])}/index.html">About this tool: stack, cost and starter prompt</a> &middot; <a href="../../calculators/index.html">All calculators</a></p>
+<p id="found" class="small" hidden></p>"""
+    css, js = ["../../calculators/" + versioned("shared.css")], ["../../calculators/" + versioned("shared.js")]
+    if os.path.isfile(os.path.join(folder, "app.css")):
+        css.append(versioned("app.css", t["path"]))
+    js.append(versioned("app.js", t["path"]))
+    return page(site, t["name"], body, depth=2, description=t["summary"],
+                path=f"tools/{t['path']}/", image=t.get("image", ""),
+                image_alt=t.get("image_alt", ""), css=css, js=js)
+
+
+def versioned(name, folder=""):
+    """app.js?v=<hash of the file>, so browsers fetch it again when it changes."""
+    with open(os.path.join(CALCULATORS, folder, name), "rb") as f:
+        return f"{name}?v={hashlib.sha256(f.read()).hexdigest()[:10]}"
+
+
+def write_calculators(site, project, calculators, notes):
+    write("calculators/index.html", calculators_page(site, project, calculators, notes))
+    for name in ("shared.js", "shared.css"):
+        shutil.copy(os.path.join(CALCULATORS, name), os.path.join(OUT, "calculators", name))
+    for i, t in enumerate(calculators):
+        write(f"tools/{t['slug']}/index.html", tool_page(site, calculators, i, notes, project))
+        write(f"tools/{t['path']}/index.html", calculator_page(site, project, calculators, t))
+        for name in ("app.js", "app.css"):
+            src = os.path.join(CALCULATORS, t["path"], name)
+            if os.path.isfile(src):
+                shutil.copy(src, os.path.join(OUT, "tools", t["path"], name))
 
 
 def redirect(site, t):
@@ -672,7 +848,7 @@ def update_item(site, base, n):
 def tool_item(base, t):
     link = f"{base}/tools/{t['slug']}/"
     return f"""<item>
-<title>New project: {e(t['name'])}</title>
+<title>New {'calculator' if 'path' in t else 'project'}: {e(t['name'])}</title>
 <link>{e(link)}</link>
 <guid isPermaLink="false">{e(t['slug'])}</guid>
 <pubDate>{rss_date(t['date'])}</pubDate>
@@ -705,22 +881,6 @@ def copy_screener():
     print("Copied the screener to /tools/japanese-stock-screener/")
 
 
-def copy_apps():
-    """Copy each app repo's web/ folder (see APPS) to /tools/<path>/."""
-    for name, folder in sorted(APPS.items()):
-        src = os.path.join(HERE, folder, "web")
-        if not os.path.isdir(src):
-            print(f"Skipped /tools/{name}/: no checkout of {folder} with a web/ folder here")
-            continue
-        dest = os.path.join(OUT, "tools", name)
-        if os.path.exists(dest):
-            sys.exit(f"{folder} and a tool page both want /tools/{name}/. "
-                     "Give the tools.json entry a different slug.")
-        shutil.copytree(src, dest)
-        bust_cache(dest)
-        print(f"Copied {folder}/web to /tools/{name}/")
-
-
 def bust_cache(dest):
     """Add ?v=<hash> to the page's own .js/.css links, so browsers fetch the
     new files after each change instead of a cached copy."""
@@ -743,32 +903,37 @@ def bust_cache(dest):
 
 
 def main():
-    site, tools, updates = load()
+    site, tools, updates, project = load()
     check(tools)
-    check_updates(tools, updates)
-    tools.sort(key=lambda t: t["date"])  # same day: the order in tools.json
-    notes = notices(tools, updates)
+    check_calculators(project)
+    project, calculators = expand_calculators(site, project)
+    # Oldest first; launched on the same day, in the order they're written.
+    projects = sorted(tools + [project], key=lambda t: t["date"])
+    everything = sorted(tools + calculators, key=lambda t: t["date"])
+    tools.sort(key=lambda t: t["date"])
+    check_updates(everything + [project], updates)
+    notes = notices(everything, project, updates)
     shutil.rmtree(OUT, ignore_errors=True)
     os.makedirs(OUT)
     shutil.copy(os.path.join(HERE, "style.css"), os.path.join(OUT, "style.css"))
     copy_cards()  # first, so the pages can read each picture's size
-    write("index.html", home(site, tools, notes, updates))
-    write("updates/index.html", updates_page(site, tools, notes))
+    write("index.html", home(site, everything, projects, calculators, notes, updates))
+    write("updates/index.html", updates_page(site, everything + [project], notes))
     for i, t in enumerate(tools):
         write(f"tools/{t['slug']}/index.html", tool_page(site, tools, i, notes))
         for old in t.get("old_slugs", []):
             write(f"tools/{old}/index.html", redirect(site, t))
-    write("feed.xml", feed(site, tools, notes))
+    write_calculators(site, project, calculators, notes)
+    write("feed.xml", feed(site, everything, notes))
     copy_screener()
-    copy_apps()
-    for who, img in [("site.json", site.get("image"))] + [(t["name"], t.get("image")) for t in tools]:
+    for who, img in [("site.json", site.get("image"))] + [(t["name"], t.get("image")) for t in everything + [project]]:
         if img and not os.path.isfile(os.path.join(OUT, img.lstrip("/"))):
             sys.exit(f"{who}: image {img} isn't in the built site. Make it with "
                      "cards/render.js and write its address, e.g. /cards/reverse-dcf.png")
     host = urllib.parse.urlparse(site.get("base_url") or "").hostname
     if host:
         write("CNAME", host + "\n")
-    print(f"Built {len(tools)} tool page(s) into public/")
+    print(f"Built {len(tools)} tools and {len(calculators)} calculators into public/")
 
 
 if __name__ == "__main__":

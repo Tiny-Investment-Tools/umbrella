@@ -1,0 +1,37 @@
+<blockquote class="epigraph">
+<p>&ldquo;Price is what you pay; value is what you get.&rdquo;</p>
+<p class="by">&mdash; Ben Graham, as Warren Buffett told it</p>
+</blockquote>
+<p id="epigraph-note" hidden>Buffett passed it on in his 2008 letter to Berkshire shareholders, written in the middle of the financial crisis, crediting the teacher he learned it from. The same letter adds: &ldquo;Whether we&rsquo;re talking about socks or stocks, I like buying quality merchandise when it is marked down.&rdquo;</p>
+
+<p>A normal DCF starts with a growth guess and gives you a value. This one runs backwards: it starts from today's price and works out the growth that price assumes. Then you decide whether that growth is realistic.</p>
+
+<form id="inputs" autocomplete="off">
+<table class="inputs">
+<tr><th><label for="p">Share price</label></th><td><input id="p" name="p" type="text" inputmode="decimal" spellcheck="false" value="100"></td></tr>
+<tr><th><label for="s">Shares outstanding</label></th><td><input id="s" name="s" type="text" inputmode="decimal" spellcheck="false" value="1000"> <span class="small">millions; or type 1.2bn</span></td></tr>
+<tr><th><label for="d">Net debt</label></th><td><input id="d" name="d" type="text" inputmode="decimal" spellcheck="false" value="0"> <span class="small">millions; debt minus cash, negative if the company holds net cash</span></td></tr>
+<tr><th><label for="f">Free cash flow, last 12 months</label></th><td><input id="f" name="f" type="text" inputmode="decimal" spellcheck="false" value="4000"> <span class="small">millions; operating cash flow minus capex</span></td></tr>
+<tr><th><label for="r">Discount rate</label></th><td><input id="r" name="r" type="text" inputmode="decimal" spellcheck="false" value="9"> <span class="small">% a year, the return you want</span></td></tr>
+<tr><th><label for="n">Years of growth</label></th><td><input id="n" name="n" type="text" inputmode="numeric" spellcheck="false" value="10"></td></tr>
+<tr><th><label for="t">Growth after that, forever</label></th><td><input id="t" name="t" type="text" inputmode="decimal" spellcheck="false" value="2.5"> <span class="small">% a year; around inflation is usual</span></td></tr>
+</table>
+<p class="small tip">Use one currency for everything. The starting numbers are an example, not a real company. Amounts can be typed as 4,000, 4bn or $650m (the boxes count in millions). The arrow keys nudge a number; hold Shift for bigger steps.</p>
+</form>
+
+<h2>What the price implies</h2>
+<div id="result" aria-live="polite"></div>
+<p class="actions"><button type="button" id="copy">Copy the answer</button> <button type="button" id="share">Copy a link to these numbers</button> <span id="shared" class="small" role="status"></span></p>
+
+<h2>If you change the assumptions</h2>
+<p class="small">Implied yearly growth for the next <span class="years">10</span> years. Rows are the discount rate, columns the growth after that. Your inputs are in bold; click any other cell to try it.</p>
+<div id="sensitivity"></div>
+
+<h2>Year by year</h2>
+<p class="small">The free cash flow the price assumes, and what each year is worth today.</p>
+<div id="years"></div>
+
+<h2>How it works</h2>
+<p>Enterprise value is market value plus net debt: what you would pay for the whole business. The calculator grows free cash flow at a steady rate <i>g</i> for the years you chose, then at your forever rate, and discounts every year back to today at your discount rate. It searches for the <i>g</i> that makes the total equal the enterprise value.</p>
+<pre>EV = &Sigma; FCF&#8320;(1+g)&#7511; / (1+r)&#7511;  +  FCF&#8345;(1+t) / (r&minus;t) / (1+r)&#8319;</pre>
+<p class="small">Cash flows are counted at the end of each year, with no share dilution or buybacks. If more than about 70% of the value comes after the growth years, the answer depends mostly on the forever rate, so check the table above.</p>

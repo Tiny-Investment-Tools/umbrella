@@ -1,0 +1,39 @@
+<blockquote class="epigraph">
+<p>&ldquo;In the short run, the market is a voting machine, but in the long run it is a weighing machine.&rdquo;</p>
+<p class="by">&mdash; Ben Graham, as Warren Buffett told it</p>
+</blockquote>
+<p id="epigraph-note" hidden>Buffett used it in his letter to Berkshire shareholders for 1993, crediting his teacher. Quote Investigator couldn&rsquo;t find those exact words in Graham&rsquo;s own writing, though the idea runs through his 1934 book <i>Security Analysis</i>. This calculator is the weighing machine: what the share earns you, whatever the vote says this week.</p>
+
+<p>A share pays you in three ways: the dividends, the growth in earnings, and any change in the price the market puts on those earnings. Tell the calculator what you expect for each and it works out your yearly return, and the most you could pay to get the return you want.</p>
+
+<form id="inputs" autocomplete="off">
+<table class="inputs">
+<tr><th><label for="p">Share price today</label></th><td><input id="p" name="p" type="text" inputmode="decimal" spellcheck="false" value="100"></td></tr>
+<tr><th><label for="e">Earnings per share, last 12 months</label></th><td><input id="e" name="e" type="text" inputmode="decimal" spellcheck="false" value="5"></td></tr>
+<tr><th><label for="d">Dividend per share, last 12 months</label></th><td><input id="d" name="d" type="text" inputmode="decimal" spellcheck="false" value="2"> <span class="small">0 if it pays none</span></td></tr>
+<tr><th><label for="g">Earnings growth</label></th><td><input id="g" name="g" type="text" inputmode="decimal" spellcheck="false" value="6"> <span class="small">% a year; the dividend grows with it</span></td></tr>
+<tr><th><label for="n">Years you hold it</label></th><td><input id="n" name="n" type="text" inputmode="numeric" spellcheck="false" value="10"></td></tr>
+<tr><th><label for="x">P/E when you sell</label></th><td><input id="x" name="x" type="text" inputmode="decimal" spellcheck="false" value="15"> <span class="small">price divided by earnings at the end; <button type="button" class="as-link" id="same">same as today</button></span></td></tr>
+<tr><th><label for="k">Return you want</label></th><td><input id="k" name="k" type="text" inputmode="decimal" spellcheck="false" value="10"> <span class="small">% a year</span></td></tr>
+</table>
+<p class="small live" id="live" aria-live="polite"></p>
+<p class="small tip">Use one currency for everything. The starting numbers are an example, not a real company. The arrow keys nudge a number; hold Shift for bigger steps.</p>
+</form>
+
+<h2>What you would earn</h2>
+<div id="result" aria-live="polite"></div>
+<p class="actions"><button type="button" id="copy">Copy the answer</button> <button type="button" id="share">Copy a link to these numbers</button> <span id="shared" class="small" role="status"></span></p>
+
+<h2>If you change the assumptions</h2>
+<p class="small">Yearly return over <span class="years">10</span> years. Rows are the P/E when you sell, columns the earnings growth. Your inputs are in bold; click any other cell to try it.</p>
+<div id="sensitivity"></div>
+
+<h2>Year by year</h2>
+<p class="small">The earnings and dividends per share your assumptions give, and the price you sell at.</p>
+<div id="years"></div>
+
+<h2>How it works</h2>
+<p>You pay today's price for one share. Earnings grow at your rate every year, and the dividend grows with them, paid at the end of each year. At the end you sell at your P/E times the final year's earnings. The calculator searches for the yearly return <i>R</i> that makes all of that worth exactly today's price: the internal rate of return.</p>
+<pre>Price = &Sigma; D&#8320;(1+g)&#7511; / (1+R)&#7511;  +  P/E&#8345; &times; E&#8320;(1+g)&#8319; / (1+R)&#8319;</pre>
+<p>The rough version you can do in your head is dividend yield plus earnings growth plus the yearly change in P/E. It's close, but not exact, because the three parts compound on each other. The most you could pay is the same sum worked out at the return you want instead of <i>R</i>.</p>
+<p class="small">Dividends are not reinvested, and there are no taxes, fees, new shares or buybacks. A company that buys back shares grows earnings per share faster than its profits, so use per-share growth.</p>

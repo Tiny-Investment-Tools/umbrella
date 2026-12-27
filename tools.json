@@ -1,6 +1,5 @@
 [
   {
-    "day": 1,
     "date": "2026-12-10",
     "slug": "guru-trade-alerts",
     "ticker": "GURU",
@@ -9,11 +8,16 @@
     ],
     "name": "Guru Trade Alerts",
     "summary": "Get a Telegram message when famous investors or members of Congress buy or sell stocks.",
-    "description": "Watches the SEC 13F filings of investors like Bill Ackman, Seth Klarman and Stanley Druckenmiller, plus the stock trade reports that members of the US House and Senate must file. When something new shows up, it posts a short message to a free Telegram channel saying who bought or sold what. Want to pick your own investors and politicians? Copy the code and run your own.",
+    "description": "Watches the SEC 13F filings of investors like Bill Ackman, Seth Klarman and Stanley Druckenmiller, plus the stock trade reports that members of the US House and Senate must file. When something new shows up, it posts a short message to a free Telegram channel saying who bought or sold what.",
     "link": "https://t.me/GuruTradeAlerts",
     "link_label": "Join the free Telegram channel",
     "code_link": "https://github.com/Tiny-Investment-Tools/guru-trades",
-    "planned_update": "Done: US Senate trades now come through too, so you hear about both houses of Congress.",
+    "plans": [
+      {
+        "text": "US Senate trades, so you hear about both houses of Congress.",
+        "done": "2026-12-15"
+      }
+    ],
     "stack": [
       "Python 3.12 (standard library, plus pypdf to read PDF reports)",
       "GitHub Actions, run on a schedule every 5 minutes",
@@ -36,7 +40,6 @@
     "image_alt": "Guru Trade Alerts: hear when famous investors and members of Congress trade. A Telegram message as soon as a new 13F filing or Congress trade report appears. It watches Berkshire Hathaway, Bill Ackman, Stanley Druckenmiller, David Tepper, Li Lu, Seth Klarman, Mohnish Pabrai, David Einhorn and every member of Congress."
   },
   {
-    "day": 2,
     "date": "2026-12-11",
     "slug": "japanese-stock-screener-about",
     "ticker": "KABU",
@@ -46,7 +49,11 @@
     "link": "/tools/japanese-stock-screener/",
     "link_label": "Open the screener",
     "code_link": "https://github.com/tiny-investment-tools/natural-language-japanese-equities-screener",
-    "planned_update": "Add live share prices and technical data points, so you can screen on price as well as fundamentals.",
+    "plans": [
+      {
+        "text": "Add live share prices and technical data points, so you can screen on price as well as fundamentals."
+      }
+    ],
     "stack": [
       "Plain HTML, CSS and JavaScript (no framework); screening runs in your browser",
       "EDINET API v2 from Japan's Financial Services Agency (free public data, PDL 1.0 licence)",
@@ -70,7 +77,6 @@
     "image_alt": "Japanese Stock Screener: screen every company listed in Japan by typing what you want. Example search: retailers with ROE over 15% and an equity ratio above 50%, turned into the filters return on equity over 15%, equity ratio over 50%, industry retail trade, sorted by return on equity."
   },
   {
-    "day": 3,
     "date": "2026-12-12",
     "slug": "reverse-dcf-about",
     "ticker": "RDCF",
@@ -81,7 +87,11 @@
     "link_label": "Open the calculator",
     "code_link": "https://github.com/Tiny-Investment-Tools/reverse-dcf-calculator",
     "question": "What growth is this price assuming?",
-    "planned_update": "Type a US ticker and have the price, shares, net debt and free cash flow filled in for you from SEC filings.",
+    "plans": [
+      {
+        "text": "Type a US ticker and have the price, shares, net debt and free cash flow filled in for you from SEC filings."
+      }
+    ],
     "stack": [
       "Plain HTML, CSS and JavaScript (no framework, no libraries); all the maths runs in your browser",
       "GitHub Pages for hosting"
@@ -100,7 +110,6 @@
     "image_alt": "Reverse DCF Calculator: what growth is the market pricing in? Example result: the price implies free cash flow grows 8.6% a year for 10 years, then 2.5% forever, with a table of implied growth by discount rate and long-run growth."
   },
   {
-    "day": 4,
     "date": "2026-12-13",
     "slug": "expected-return-about",
     "ticker": "XRET",
@@ -111,7 +120,11 @@
     "link_label": "Open the calculator",
     "code_link": "https://github.com/Tiny-Investment-Tools/expected-return-calculator",
     "question": "What will this stock earn me a year?",
-    "planned_update": "Type a US ticker and have the price, earnings per share and dividend filled in for you from SEC filings.",
+    "plans": [
+      {
+        "text": "Type a US ticker and have the price, earnings per share and dividend filled in for you from SEC filings."
+      }
+    ],
     "stack": [
       "Plain HTML, CSS and JavaScript (no framework, no libraries); all the maths runs in your browser",
       "GitHub Pages for hosting"
@@ -129,7 +142,6 @@
     "image_alt": "Expected Return Calculator: what will this stock earn me a year? Example result: buy at 20 times earnings, earnings grow 6% a year, sell at 15 times in 10 years, and you earn 5.4% a year, with a table of returns by growth and selling P/E."
   },
   {
-    "day": 5,
     "date": "2026-12-14",
     "slug": "fee-drag-about",
     "ticker": "DRAG",
@@ -140,7 +152,11 @@
     "link_label": "Open the calculator",
     "code_link": "https://github.com/Tiny-Investment-Tools/fee-drag-calculator",
     "question": "What does a 1% fee really cost?",
-    "planned_update": "Add inflation and a one-off sales charge, so you can see the cost in today's money and compare funds with an entry fee.",
+    "plans": [
+      {
+        "text": "Add inflation and a one-off sales charge, so you can see the cost in today's money and compare funds with an entry fee."
+      }
+    ],
     "stack": [
       "Plain HTML, CSS and JavaScript (no framework, no libraries); all the maths runs in your browser",
       "GitHub Pages for hosting"
@@ -158,7 +174,6 @@
     "image_alt": "Fee Drag Calculator: what does a 1% fee really cost? Example: 10,000 to start plus 500 a month for 30 years at 7% a year ends at 537,455 with a 1% fee and 653,983 with a 0.05% fee. The 1% fee leaves you 116,527 less, 18% of what you'd have."
   },
   {
-    "day": 6,
     "date": "2026-12-15",
     "slug": "recovery-about",
     "ticker": "BACK",
@@ -169,7 +184,11 @@
     "link_label": "Open the calculator",
     "code_link": "https://github.com/Tiny-Investment-Tools/drawdown-recovery-calculator",
     "question": "How long to get back to even?",
-    "planned_update": "Replay your fall through real market history, so you see the fastest, slowest and typical recovery instead of one steady-rate guess.",
+    "plans": [
+      {
+        "text": "Replay your fall through real market history, so you see the fastest, slowest and typical recovery instead of one steady-rate guess."
+      }
+    ],
     "stack": [
       "Plain HTML, CSS and JavaScript (no framework, no libraries); all the maths runs in your browser",
       "GitHub Pages for hosting"

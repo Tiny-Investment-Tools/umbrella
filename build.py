@@ -13,12 +13,13 @@ import json
 import os
 import re
 import shutil
+import subprocess
 import sys
 import urllib.parse
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "public")
-# The screener (Day 2) lives in its own repo. The deploy workflow checks it out
+# The screener lives in its own repo. The deploy workflow checks it out
 # here; locally, clone it next to this repo or set SCREENER_DIR.
 SCREENER = os.environ.get("SCREENER_DIR") or os.path.join(HERE, "screener")
 SCREENER_PATH = "tools/japanese-stock-screener"  # the page lives at /tools/japanese-stock-screener/
@@ -28,15 +29,19 @@ SCREENER_DATA = ["screener.json", "fields.json", "meta.json"]
 # that repo's web/ folder to /tools/<path>/. Locally, clone the repo into that
 # folder (git ignores it). Map: page path under /tools/ -> checkout folder.
 APPS = {
-    "reverse-dcf": "reverse-dcf-calculator",  # Day 3
-    "expected-return": "expected-return-calculator",  # Day 4
-    "fee-drag": "fee-drag-calculator",  # Day 5
-    "recovery": "drawdown-recovery-calculator",  # Day 6
+    "reverse-dcf": "reverse-dcf-calculator",
+    "expected-return": "expected-return-calculator",
+    "fee-drag": "fee-drag-calculator",
+    "recovery": "drawdown-recovery-calculator",
 }
+# Guru Trade Alerts has no page to copy, but its history says when the bot last
+# spotted a new report, for the live board on the home page. It needs the full
+# git history, not a shallow clone.
+GURU = os.environ.get("GURU_DIR") or os.path.join(HERE, "guru-trades")
 # Link preview pictures for X: cards/<name>.png is published at /cards/<name>.png.
 CARDS = os.path.join(HERE, "cards")
-REQUIRED = ["day", "date", "slug", "name", "summary", "description", "link",
-            "planned_update", "stack", "build_cost", "running_cost", "prompt", "advice"]
+REQUIRED = ["date", "slug", "name", "summary", "description", "link", "stack",
+            "build_cost", "running_cost", "prompt", "advice"]
 UPDATE_REQUIRED = ["date", "tools", "action", "headline", "text"]
 # Updates are announced like a company's corporate actions. Each kind of
 # update in updates.json gets a market name and a one-line meaning, shown on
@@ -51,9 +56,9 @@ ACTIONS = {
     "name-change": ("Name change", "Same thing, better name."),
     "guidance": ("Guidance", "A change to the plan."),
 }
-# Analyst notes for new listings, picked by day number.
+# Analyst notes for new listings, used in turn.
 LISTING_QUIPS = [
-    "Issue price $0. Still no bid from JPMorgan.",
+    "Issue price $0. The order book was quiet.",
     "Oversubscribed by one founder.",
     "Lock-up period: none. Help yourself.",
     "Opened at $0 and closed at $0. Volatility was contained.",
@@ -62,6 +67,7 @@ LISTING_QUIPS = [
     "Greenshoe option exercised. Nobody knows what that means.",
 ]
 HOME_NOTICES = 5  # latest notices shown on the home page
+HOME_DONE = 5  # latest finished plans shown under "What's next"
 
 
 def e(s):
@@ -71,6 +77,28 @@ def e(s):
 def nice_date(iso):
     d = dt.date.fromisoformat(iso)
     return f"{d.day} {d.strftime('%b %Y')}"
+
+
+def when(iso):
+    """A date that the visitor's browser turns into "14 hours ago" (see AGO)."""
+    return f'<time datetime="{e(iso)}">on {e(nice_date(iso[:10]))}</time>'
+
+
+AGO = """<script>
+document.querySelectorAll("time[datetime]").forEach(function (el) {
+  var mins = Math.floor((Date.now() - new Date(el.getAttribute("datetime"))) / 60000);
+  if (isNaN(mins) || mins < 0) return;
+  var n = mins < 60 ? mins : mins < 2880 ? Math.floor(mins / 60) : Math.floor(mins / 1440);
+  var unit = mins < 60 ? "minute" : mins < 2880 ? "hour" : "day";
+  el.title = el.textContent;
+  el.textContent = n + " " + unit + (n === 1 ? "" : "s") + " ago";
+});
+</script>"""
+
+
+def linked(text):
+    """Text from site.json with [words](https://address) turned into links."""
+    return re.sub(r"\[([^\]]+)\]\((https?://[^)\s]+)\)", r'<a href="\2">\1</a>', e(text))
 
 
 def load():
@@ -85,11 +113,18 @@ def load():
     return site, tools, updates
 
 
-def check(site, tools):
+def is_date(text):
+    try:
+        dt.date.fromisoformat(text)
+        return True
+    except (TypeError, ValueError):
+        return False
+
+
+def check(tools):
     """Stop the build with a plain message if tools.json has a mistake."""
     problems = []
-    start = dt.date.fromisoformat(site["start_date"])
-    days, slugs = set(), set()
+    slugs = set()
     for i, t in enumerate(tools, 1):
         label = t.get("name") or f"entry {i}"
         for key in REQUIRED:
@@ -101,22 +136,18 @@ def check(site, tools):
             if not t["slug"].replace("-", "").isalnum() or t["slug"] != t["slug"].lower():
                 problems.append(f"{label}: slug must be lowercase letters, numbers and dashes")
             slugs.add(t["slug"])
-        if "day" in t:
-            if t["day"] in days:
-                problems.append(f"{label}: day {t['day']} is used twice")
-            days.add(t["day"])
-        if "day" in t and "date" in t:
-            try:
-                expected = start + dt.timedelta(days=t["day"] - 1)
-                if dt.date.fromisoformat(t["date"]) != expected:
-                    problems.append(f"{label}: day {t['day']} should be dated {expected}")
-            except ValueError:
-                problems.append(f"{label}: date must look like 2026-12-10")
+        if t.get("date") and not is_date(t["date"]):
+            problems.append(f"{label}: date must look like 2026-12-10")
+        for plan in t.get("plans", []):
+            if not isinstance(plan, dict) or not plan.get("text"):
+                problems.append(f"{label}: each plan needs a 'text'")
+            elif "done" in plan and not is_date(plan["done"]):
+                problems.append(f"{label}: a plan's 'done' must be a date like 2026-12-15")
     if problems:
         sys.exit("tools.json has problems:\n  " + "\n  ".join(problems))
 
 
-def check_updates(site, tools, updates):
+def check_updates(tools, updates):
     """Stop the build with a plain message if updates.json has a mistake."""
     problems = []
     slugs = {t["slug"] for t in tools} | {"site"}
@@ -131,9 +162,7 @@ def check_updates(site, tools, updates):
                 problems.append(f"{label}: '{slug}' isn't a tool slug in tools.json (or \"site\")")
         if u.get("action") and u["action"] not in kinds:
             problems.append(f"{label}: action must be one of {', '.join(kinds)}")
-        try:
-            dt.date.fromisoformat(u.get("date", ""))
-        except ValueError:
+        if not is_date(u.get("date")):
             problems.append(f"{label}: date must look like 2026-12-17")
     if problems:
         sys.exit("updates.json has problems:\n  " + "\n  ".join(problems))
@@ -164,7 +193,7 @@ def page(site, title, body, depth=0, description="", path="", image="", image_al
 <body>
 {body}
 <footer>
-<p><a href="{root}index.html">{e(site['name'])}</a> &middot; <a href="{root}updates/index.html">Corporate actions</a> &middot; {x_link(site)}<a href="{root}feed.xml">RSS feed</a></p>
+<p><a href="{root}index.html">{e(site['name'])}</a> &middot; <a href="{root}updates/index.html">Corporate actions</a> &middot; <a href="{e(site['github_url'])}">GitHub</a> &middot; {x_link(site)}<a href="{root}feed.xml">RSS feed</a></p>
 <p>Every tool here is free. Nothing on this site is investment advice.</p>
 </footer>
 </body>
@@ -223,37 +252,112 @@ def x_link(site, text=None):
     return f'<a href="https://x.com/{e(handle)}">{e(text or "@" + handle + " on X")}</a> &middot; '
 
 
-def day_counter(site, shipped):
-    start = site["start_date"]
-    # Static fallback, then JavaScript updates it to the visitor's today.
-    return f"""<p class="counter"><span id="day">Day {shipped}</span></p>
-<script>
-(function () {{
-  var start = new Date("{start}T00:00:00");
-  var now = new Date();
-  var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  var day = Math.floor((today - start) / 86400000) + 1;
-  var el = document.getElementById("day");
-  if (day < 1) el.textContent = "Starts {e(nice_date(start))}";
-  else el.textContent = "Day " + day;
-}})();
-</script>"""
+# ---------------------------------------------------------------- live board
+
+def screener_live():
+    """What the screener's nightly refresh last did, or None without a checkout."""
+    try:
+        with open(os.path.join(SCREENER, "data", "meta.json")) as f:
+            meta = json.load(f)
+    except OSError:
+        return None
+    return f"{meta['companies']:,} Japanese companies on file, refreshed {when(meta['built_at'])}"
 
 
-def hired_status(site, shipped):
-    if site.get("hired"):
-        return '<p class="hired yes">Hired by JPMorgan: <b>Yes!</b> The challenge is complete.</p>'
-    # A ready-made post that tags @jpmorgan. Jamie Dimon has no personal X account.
-    handle = (site.get("x_handle") or "").lstrip("@")
-    who = f"@{handle}" if handle else "Someone"
-    text = (f"{who} is shipping a free finance tool every day until @jpmorgan offers a job. "
-            f"Day {shipped} and counting. Jamie Dimon, your move.")
-    params = {"text": text}
-    if site.get("base_url"):
-        params["url"] = site["base_url"].rstrip("/") + "/"
-    share = "https://x.com/intent/tweet?" + urllib.parse.urlencode(params)
-    return f"""<p class="hired">Hired by JPMorgan: <b>Not yet</b></p>
-<p class="small">Help me get Jamie Dimon's attention: <a href="{e(share)}">share the challenge on X</a>.</p>"""
+def guru_reports(commit):
+    """Every filing and trade report the bot had seen as of a commit."""
+    state = json.loads(git(GURU, "show", f"{commit}:state.json"))
+    return (set(state.get("house_ptr", [])) | set(state.get("senate_ptr", []))
+            | {f"{cik}:{filing}" for cik, filing in state.get("13f", {}).items()})
+
+
+def git(folder, *args):
+    return subprocess.run(["git", "-C", folder, *args], check=True,
+                          capture_output=True, text=True).stdout
+
+
+def guru_live():
+    """How many new reports the bot spotted in the last 7 days and when it
+    spotted the latest, from the history of state.json. None without a checkout."""
+    if not os.path.isdir(os.path.join(GURU, ".git")):
+        return None
+    log = [line.split() for line in
+           git(GURU, "log", "--format=%H %cI", "--", "state.json").splitlines()]
+    since = dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=7)
+    new, latest = set(), None
+    for (commit, date), (before, _) in zip(log, log[1:]):
+        recent = dt.datetime.fromisoformat(date) >= since
+        if latest and not recent:
+            break
+        found = guru_reports(commit) - guru_reports(before)
+        if found and not latest:
+            latest = date
+        if recent:
+            new |= found
+    if not latest:
+        return None
+    if not new:
+        return f"Watching for new trade reports, last one spotted {when(latest)}"
+    reports = "trade report" if len(new) == 1 else "trade reports"
+    return f"{len(new)} new {reports} spotted in the last 7 days, the latest {when(latest)}"
+
+
+# Tools that keep working on their own, and where their latest news comes from.
+LIVE = {
+    "japanese-stock-screener-about": screener_live,
+    "guru-trade-alerts": guru_live,
+}
+
+
+def live_board(site, tools, updates):
+    """The board at the top of the home page: what is running and what's next."""
+    rows = []
+    for t in reversed(tools):
+        news = LIVE[t["slug"]]() if t["slug"] in LIVE else None
+        if news:
+            rows.append((sym_html(site, t, ""), news))
+        elif t["slug"] in LIVE:
+            print(f"Left {t['name']} off the live board: no checkout of its repo here")
+    since = nice_date(tools[0]["date"])
+    rows.append((sym_html(site, None, ""),
+                 f'{len(tools)} projects live and <a href="#updates">{len(updates)} updates</a> '
+                 f"shipped since {e(since)}"))
+    ahead = sum(1 for t in tools for plan in t.get("plans", []) if "done" not in plan)
+    if ahead:
+        rows.append(('<span class="sym">NEXT</span>',
+                     f'<a href="#next">{ahead} improvement{"" if ahead == 1 else "s"} planned</a>, '
+                     "and more tools on the way"))
+    lines = "\n".join(f"<tr><td>{sym}</td><td>{text}</td></tr>" for sym, text in rows)
+    return f"""<table class="board">
+<caption><span class="dot"></span> Live</caption>
+{lines}
+</table>"""
+
+
+# ------------------------------------------------------------------- roadmap
+
+def plan_html(plan, prefix=""):
+    if "done" in plan:
+        return (f'<li class="done">{prefix}{e(plan["text"])} '
+                f'<span class="small">Done {e(nice_date(plan["done"]))}.</span></li>')
+    return f"<li>{prefix}{e(plan['text'])}</li>"
+
+
+def whats_next(site, tools, follow):
+    """The home page's roadmap: open plans first, then the latest finished ones."""
+    plans = [(t, plan) for t in reversed(tools) for plan in t.get("plans", [])]
+    todo = [x for x in plans if "done" not in x[1]]
+    done = sorted((x for x in plans if "done" in x[1]), key=lambda x: x[1]["done"], reverse=True)
+    items = "\n".join(
+        plan_html(plan, f'<a href="tools/{e(t["slug"])}/index.html">{e(t["name"])}</a>: ')
+        for t, plan in todo + done[:HOME_DONE])
+    hear = f"{follow} or <a href=\"feed.xml\">by RSS</a>" if follow else 'Follow <a href="feed.xml">by RSS</a>'
+    return f"""<h2 id="next">What's next</h2>
+<ul class="plans">
+{items}
+</ul>
+<p class="section-foot">New projects land when they're ready. {hear} to hear first.</p>
+"""
 
 
 # ------------------------------------------------------------ corporate actions
@@ -265,16 +369,24 @@ def ticker(site, tool):
     return tool.get("ticker") or "".join(w[0] for w in tool["name"].split()).upper()
 
 
-def notices(site, tools, updates):
+def sym_html(site, tool, root):
+    """A tool's symbol, linked to its page; or the site's own for None."""
+    if tool is None:
+        return f'<span class="sym">{e(ticker(site, None))}</span>'
+    return (f'<a class="sym" href="{root}tools/{e(tool["slug"])}/index.html" '
+            f'title="{e(tool["name"])}">{e(ticker(site, tool))}</a>')
+
+
+def notices(tools, updates):
     """Every corporate action, newest first: each tool's listing (from
     tools.json) and each update (from updates.json, written newest first)."""
     by_slug = {t["slug"]: t for t in tools}
     out = []
-    for t in tools:
+    for i, t in enumerate(tools):
         out.append({"date": t["date"], "tools": [t], "action": "listing",
-                    "headline": f"{t['name']} lists on Day {t['day']}.",
+                    "headline": f"{t['name']} is now listed.",
                     "text": t["summary"],
-                    "quip": LISTING_QUIPS[(t["day"] - 1) % len(LISTING_QUIPS)]})
+                    "quip": LISTING_QUIPS[i % len(LISTING_QUIPS)]})
     for u in updates:
         out.append(dict(u, tools=[by_slug.get(s) for s in u["tools"]]))
     # Newest date first; on one day, updates come after (so above) the listing.
@@ -293,13 +405,7 @@ def notice_html(site, n, root, here=False):
     """One notice. `root` leads back to the site root; `here` is True on the
     updates page itself, so its date links to its own anchor."""
     label, gloss = ACTIONS[n["action"]]
-    syms = []
-    for t in n["tools"]:
-        if t is None:
-            syms.append(f'<span class="sym">{e(ticker(site, None))}</span>')
-        else:
-            syms.append(f'<a class="sym" href="{root}tools/{e(t["slug"])}/index.html" '
-                        f'title="{e(t["name"])}">{e(ticker(site, t))}</a>')
+    syms = [sym_html(site, t, root) for t in n["tools"]]
     where = "" if here else f"{root}updates/index.html"
     quip = f'\n<p class="quip">Analyst note: {e(n["quip"])}</p>' if n.get("quip") else ""
     return f"""<li class="notice" id="{e(n['id'])}">
@@ -308,25 +414,18 @@ def notice_html(site, n, root, here=False):
 </li>"""
 
 
-def tape(site, tools, notes, today=None):
-    """A quote-board line: how many notices each symbol had in the last 7 days."""
-    today = today or dt.date.today()
-    since = today - dt.timedelta(days=6)
-    counts = {}
-    for n in notes:
-        if since <= dt.date.fromisoformat(n["date"]) <= today:
-            for t in n["tools"]:
-                counts[ticker(site, t)] = counts.get(ticker(site, t), 0) + 1
+def tape(site, tools, notes):
+    """A quote-board line: how many notices each symbol has had so far."""
     cells = []
-    for sym in [ticker(site, t) for t in tools] + [ticker(site, None)]:
-        c = counts.get(sym, 0)
-        cells.append(f'<span class="up">{e(sym)}&nbsp;&#9650;{c}</span>' if c
-                     else f'<span class="unch">{e(sym)}&nbsp;unch</span>')
-    return (f'<p class="tape"><span class="tape-label">Notices, last 7 days:</span> '
+    for t in tools + [None]:
+        count = sum(1 for n in notes if t in n["tools"])
+        if count:
+            cells.append(f'<span class="up">{e(ticker(site, t))}&nbsp;&#9650;{count}</span>')
+    return ('<p class="tape"><span class="tape-label">Notices so far:</span> '
             + " ".join(cells) + "</p>")
 
 
-def updates_section(site, tools, notes):
+def updates_section(site, notes):
     """The home page's latest corporate actions."""
     if not notes:
         return ""
@@ -334,7 +433,6 @@ def updates_section(site, tools, notes):
     count = len(notes)
     return f"""<h2 id="updates">Corporate actions</h2>
 <p class="small">The latest updates to every tool, announced the way listed companies announce theirs. Dividends are paid in features.</p>
-{tape(site, tools, notes)}
 <ol class="notices">
 {items}
 </ol>
@@ -366,73 +464,61 @@ def updates_page(site, tools, notes):
                 path="updates/", image=site.get("image", ""), image_alt=site.get("image_alt", ""))
 
 
-def home(site, tools, notes):
-    shipped = len(tools)
-    newest = tools[-1] if tools else None
-    follow = x_link(site, "Follow along on X")
-    follow = follow.replace(" &middot; ", "") if follow else ""
+def home(site, tools, notes, updates):
+    newest = tools[-1]
+    follow = x_link(site, "Follow along on X").replace(" &middot; ", "")
 
-    links = []
-    if newest:
-        links.append(f'<a href="tools/{e(newest["slug"])}/index.html">Latest tool: {e(newest["name"])}</a>')
-    if notes:
-        links.append('<a href="#updates">Corporate actions (latest updates)</a>')
-    links.append('<a href="#all-tools">All tools, by day</a>')
-    links.append('<a href="#how">How the challenge works</a>')
+    links = [f'<a href="tools/{e(newest["slug"])}/index.html">Latest project: {e(newest["name"])}</a>',
+             '<a href="#projects">All projects</a>',
+             '<a href="#next">What\'s next</a>',
+             '<a href="#updates">Corporate actions (latest updates)</a>',
+             '<a href="#about">About me</a>',
+             f'<a href="{e(site["github_url"])}">All the code on GitHub</a>']
     if follow:
         links.append(follow)
-    links.append('<a href="feed.xml">Get new tools and updates by RSS</a>')
+    links.append('<a href="feed.xml">Get new projects and updates by RSS</a>')
     link_list = "\n".join(f"<li>{l}</li>" for l in links)
 
-    rows = []
-    for t in reversed(tools):
-        rows.append(f"""<tr>
-<td class="num">{t['day']}</td>
+    rows = "\n".join(f"""<tr>
 <td class="date">{e(nice_date(t['date']))}</td>
-<td><a href="tools/{e(t['slug'])}/index.html">{e(t['name'])}</a><br><span class="small">{e(t['summary'])}<br><i>First planned update:</i> {e(t['planned_update'])}</span></td>
-</tr>""")
-    next_day = shipped + 1
-    start = dt.date.fromisoformat(site["start_date"])
-    next_date = start + dt.timedelta(days=next_day - 1)
-    rows.insert(0, f"""<tr class="next">
-<td class="num">{next_day}</td>
-<td class="date">{e(nice_date(next_date.isoformat()))}</td>
-<td>Coming next.</td>
-</tr>""")
-    table = "\n".join(rows)
+<td><a href="tools/{e(t['slug'])}/index.html">{e(t['name'])}</a> <span class="sym">{e(ticker(site, t))}</span><br><span class="small">{e(t['summary'])}</span></td>
+</tr>""" for t in reversed(tools))
+    about = "\n".join(f"<p>{linked(p)}</p>" for p in site["about"])
 
     body = f"""<header>
 <h1>{e(site['name'])}</h1>
 <p class="tagline">{e(site['tagline'])}</p>
-{day_counter(site, shipped)}
-{hired_status(site, shipped)}
-<p class="small">{shipped} {"tool" if shipped == 1 else "tools"} shipped so far. Started {e(nice_date(site['start_date']))}.</p>
 </header>
+
+{live_board(site, tools, updates)}
 
 <ul class="links">
 {link_list}
 </ul>
 
-{updates_section(site, tools, notes)}
-<h2 id="all-tools">All tools, by day</h2>
+<h2 id="projects">Projects</h2>
 <table>
-<thead><tr><th class="num">Day</th><th class="date">Date</th><th>Tool</th></tr></thead>
+<thead><tr><th class="date">Launched</th><th>Project</th></tr></thead>
 <tbody>
-{table}
+{rows}
 </tbody>
 </table>
 
-<h2 id="how">How the challenge works</h2>
-<p>Starting {e(nice_date(site['start_date']))}, I am releasing one small software tool for finance geeks every day {e(site['goal'])}.</p>
-<p>Every tool is free. With each one I share:</p>
+{whats_next(site, tools, follow)}
+{updates_section(site, notes)}
+<h2 id="how">What comes with each project</h2>
+<p>Every project is free to use, and you can <a href="{e(site['github_url'])}">read the code on GitHub</a>, including this site's. With each one I also share:</p>
 <ul>
 <li><b>The tech stack</b> I used to build and run it.</li>
 <li><b>What it cost</b> to build, and what it costs to keep running.</li>
 <li><b>A starter prompt</b> you can paste into an AI coding assistant to build your own version.</li>
 <li><b>Advice</b> I picked up while building it.</li>
-<li><b>The first planned update</b>, so you know where it is heading.</li>
+<li><b>The roadmap</b>, so you know where it is heading.</li>
 </ul>
-<p>{follow + " to see each new tool the day it comes out." if follow else "New tools appear here every day."}</p>"""
+
+<h2 id="about">About me</h2>
+{about}
+{AGO}"""
     return page(site, site["name"], body, image=site.get("image", ""),
                 image_alt=site.get("image_alt", ""))
 
@@ -446,10 +532,20 @@ def tool_page(site, tools, i, notes):
     stack = "\n".join(f"<li>{e(s)}</li>" for s in t["stack"])
     advice = "\n".join(f"<li>{e(a)}</li>" for a in t["advice"])
     link_label = t.get("link_label") or "Get the tool"
-    code_line = (f'<p><a href="{e(t["code_link"])}">Read the code</a> and run your own copy.</p>\n'
+    code_line = (f'<p><a href="{e(t["code_link"])}">Read the code on GitHub</a></p>\n'
                  if t.get("code_link") else "")
 
-    tweet = f"Day {t['day']} of building a tiny finance tool every day {site['goal']}: {t['name']}. {t['summary']}"
+    plans = "\n".join(plan_html(plan) for plan in
+                      sorted(t.get("plans", []), key=lambda plan: "done" in plan))
+    roadmap = f"""<h2>Roadmap</h2>
+<ul class="plans">
+{plans}
+</ul>
+
+""" if plans else ""
+
+    handle = (site.get("x_handle") or "").lstrip("@")
+    tweet = f"{t['name']}{f' by @{handle}' if handle else ''}: {t['summary']} Free to use."
     share_params = {"text": tweet}
     if site.get("base_url"):
         share_params["url"] = site["base_url"].rstrip("/") + f"/tools/{t['slug']}/"
@@ -457,25 +553,22 @@ def tool_page(site, tools, i, notes):
 
     nav = []
     if prev_t:
-        nav.append(f'<a href="../{e(prev_t["slug"])}/index.html">&larr; Day {prev_t["day"]}: {e(prev_t["name"])}</a>')
-    nav.append('<a href="../../index.html">All tools</a>')
+        nav.append(f'<a href="../{e(prev_t["slug"])}/index.html">&larr; {e(prev_t["name"])}</a>')
+    nav.append('<a href="../../index.html#projects">All projects</a>')
     if next_t:
-        nav.append(f'<a href="../{e(next_t["slug"])}/index.html">Day {next_t["day"]}: {e(next_t["name"])} &rarr;</a>')
+        nav.append(f'<a href="../{e(next_t["slug"])}/index.html">{e(next_t["name"])} &rarr;</a>')
 
-    body = f"""<p class="crumbs"><a href="../../index.html">{e(site['name'])}</a> &rsaquo; Day {t['day']}</p>
+    body = f"""<p class="crumbs"><a href="../../index.html">{e(site['name'])}</a> &rsaquo; {e(t['name'])}</p>
 <header>
 <h1>{e(t['name'])}</h1>
-<p class="small">Day {t['day']} &middot; {e(nice_date(t['date']))}</p>
+<p class="small">Launched {e(nice_date(t['date']))}</p>
 </header>
 
 <p class="tagline">{e(t['summary'])}</p>
 <p>{e(t['description'])}</p>
 <p class="cta"><a href="{e(t['link'])}">{e(link_label)}</a> (free)</p>
 {code_line}
-<h2>First planned update</h2>
-<p>{e(t['planned_update'])}</p>
-
-<h2>Corporate actions</h2>
+{roadmap}<h2>Corporate actions</h2>
 <p class="small">Every update to {e(t['name'])} since it listed, newest first. <a href="../../updates/index.html#glossary">What these mean</a>.</p>
 <ol class="notices">
 {actions}
@@ -579,7 +672,7 @@ def update_item(site, base, n):
 def tool_item(base, t):
     link = f"{base}/tools/{t['slug']}/"
     return f"""<item>
-<title>Day {t['day']}: {e(t['name'])}</title>
+<title>New project: {e(t['name'])}</title>
 <link>{e(link)}</link>
 <guid isPermaLink="false">{e(t['slug'])}</guid>
 <pubDate>{rss_date(t['date'])}</pubDate>
@@ -651,15 +744,15 @@ def bust_cache(dest):
 
 def main():
     site, tools, updates = load()
-    check(site, tools)
-    check_updates(site, tools, updates)
-    tools.sort(key=lambda t: t["day"])
-    notes = notices(site, tools, updates)
+    check(tools)
+    check_updates(tools, updates)
+    tools.sort(key=lambda t: t["date"])  # same day: the order in tools.json
+    notes = notices(tools, updates)
     shutil.rmtree(OUT, ignore_errors=True)
     os.makedirs(OUT)
     shutil.copy(os.path.join(HERE, "style.css"), os.path.join(OUT, "style.css"))
     copy_cards()  # first, so the pages can read each picture's size
-    write("index.html", home(site, tools, notes))
+    write("index.html", home(site, tools, notes, updates))
     write("updates/index.html", updates_page(site, tools, notes))
     for i, t in enumerate(tools):
         write(f"tools/{t['slug']}/index.html", tool_page(site, tools, i, notes))

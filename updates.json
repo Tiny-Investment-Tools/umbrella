@@ -1,5 +1,13 @@
 [
   {
+    "date": "2026-12-27",
+    "tools": ["site"],
+    "action": "guidance",
+    "headline": "Guidance withdrawn: a tool every day becomes tools when they're ready.",
+    "text": "The daily challenge is over, and this is now the home of my personal projects. Everything stays free, with a link to the code. The home page now shows what's running live and what's planned next for each project.",
+    "quip": "Management has two other businesses to run. See About me for disclosures."
+  },
+  {
     "date": "2026-12-17",
     "tools": ["guru-trade-alerts"],
     "action": "special-dividend",
@@ -68,7 +76,7 @@
     "tools": ["reverse-dcf-about"],
     "action": "spin-off",
     "headline": "The Reverse DCF Calculator moves into its own repo.",
-    "text": "Its code now lives in its own repository, like every tool that followed, so you can read it and run your own copy without the rest of the site.",
+    "text": "Its code now lives in its own repository, like every tool that followed, so you can read it without the rest of the site.",
     "quip": "Holders receive one free repo for every free calculator held."
   },
   {

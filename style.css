@@ -44,6 +44,20 @@ ul.plans li::before { content: ""; position: absolute; left: 0; top: 0.3em; widt
 ul.plans li.done { color: #555; }
 ul.plans li.done::before { content: "\2713"; color: #1a7f37; border-color: #1a7f37; }
 
+/* The calculators: listed inside their row on the home page, on a shelf on
+   their own page, and in a strip at the top of each one. */
+ul.inside { margin: 0.4em 0 0; padding-left: 1.2em; font-size: 0.9em; }
+ul.inside li { margin-bottom: 0.15em; }
+ul.shelf { list-style: none; padding: 0; }
+ul.shelf li { padding: 0.6em 0; border-bottom: 1px solid #ccc; }
+ul.shelf p { margin: 0.1em 0; }
+ul.shelf .open { font-size: 1.15em; font-weight: bold; }
+ul.shelf .ask { font-style: italic; }
+ul.shelf .small a { white-space: nowrap; }
+.calcs { border-top: 1px solid #000; border-bottom: 1px solid #000; padding: 0.25em 0; margin: 0.8em 0 1.5em;
+  font-size: 0.9em; text-align: center; }
+.calcs > * { display: inline-block; margin: 0 0.6em; }
+
 /* Home page link list, two columns like an old annual-report index. */
 ul.links { columns: 2; column-gap: 2em; padding-left: 1.2em; }
 ul.links li { margin-bottom: 0.4em; break-inside: avoid; }
@@ -69,7 +83,7 @@ ol.notices { list-style: none; padding: 0; margin: 0.6em 0; }
 .act-dividend, .act-special-dividend, .act-acquisition { color: #1a7f37; }
 .act-special-dividend::after { content: " \2605"; }
 .act-restatement { color: #a00; }
-.act-spin-off, .act-name-change, .act-guidance { color: #8a5a00; }
+.act-merger, .act-spin-off, .act-name-change, .act-guidance { color: #8a5a00; }
 .notice .quip { font-size: 0.85em; font-style: italic; color: #555; }
 dl.glossary dt { font-variant: small-caps; letter-spacing: 0.06em; font-weight: bold; margin-top: 0.5em; }
 dl.glossary dd { margin-left: 1.5em; }

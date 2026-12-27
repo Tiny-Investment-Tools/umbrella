@@ -1,28 +1,26 @@
 # Notes for Claude
 
 This repo is the Tiny Investment Tools (TIT) site: the home page, a page per
-tool, the RSS feed and the X preview cards. It is not where tools live.
+tool, the RSS feed and the X preview cards. The calculators live here too, in
+`calculators/`.
 
-## Every app gets its own repo
+## Where a project's code goes
 
-Every app or tool built for Tiny Investment Tools goes in its own repo in the
-Tiny-Investment-Tools GitHub organization, never in this one. That includes
-small single-page tools. This repo keeps only the site around them.
+- **A calculator** (a page that works everything out in the browser, with no
+  data to refresh) goes in `calculators/<path>/` in this repo. Follow "Add a
+  calculator" in README.md. Work on the calculators as a set: put anything more
+  than one of them needs in `calculators/shared.js` or `shared.css`, and when a
+  change makes sense for all of them, make it to all of them.
+- **A project that runs on its own** (a bot, a scheduled job, a data feed, a
+  server), like Guru Trade Alerts or the Japanese stock screener, gets its own
+  repo in the Tiny-Investment-Tools GitHub organization. If the repo doesn't
+  exist yet, ask the user to create it, or create it only if they ask you to.
+  Its tools.json entry and X card (`cards/<name>.html` and `.png`) still live
+  here. If it has a web page, the page goes in that repo's `web/` folder; see
+  how `build.py` copies the screener's.
 
-For a new tool that is a web page, follow "Tools that are a web page" in
-README.md:
-
-- Its page goes in that repo's `web/` folder.
-- Add it to `APPS` in `build.py` and give it a checkout step in
-  `.github/workflows/deploy.yml`.
-- Add its checkout folder to `.gitignore`.
-- Point its tools.json `code_link` at the new repo.
-
-If the new repo doesn't exist yet, ask the user to create it, or create it
-only if they ask you to.
-
-Its tools.json entry and its X card (`cards/<name>.html` and `.png`) still
-live here.
+A calculator's address never changes, and nor do the names of its inputs in the
+page address: people have saved and shared links to their own numbers.
 
 ## Announce every update
 

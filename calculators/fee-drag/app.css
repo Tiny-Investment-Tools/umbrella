@@ -1,0 +1,8 @@
+/* Only what ../shared.css doesn't already cover. */
+table.compare th, table.compare td { text-align: right; }
+table.compare tbody th { text-align: left; font-weight: normal; border-bottom: 1px solid #ccc; }
+
+@media (max-width: 500px) {
+  table.years td, table.years th, table.compare td, table.compare th { padding: 0.3em 0.25em; font-size: 0.9em; }
+  table.years .nofee { display: none; }
+}

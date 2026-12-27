@@ -6,6 +6,41 @@ arrive when they're ready. Plain HTML on purpose.
 The home page has a live board (what is running now), every project, what's next
 for each, the latest updates and a short About section.
 
+The calculators are one project and live here, in `calculators/`. A project that
+runs on its own (a bot, a scheduled job, a data feed), like Guru Trade Alerts or
+the Japanese stock screener, has its own repo.
+
+## Add a calculator
+
+1. Make a folder, `calculators/<path>/`. The calculator will be published at
+   `/tools/<path>/`. Copy the closest existing one to start from:
+   - `page.html`: what goes between the title and the footer. The build adds the
+     title, the links to the other calculators, the footer and the preview tags.
+   - `app.js`: its maths and what it shows.
+   - `app.css` (optional): only what `calculators/shared.css` doesn't cover.
+2. Add an entry to a group in `calculators/calculators.json`:
+   - `path`: the folder's name. `date`: the day it launched (`YYYY-MM-DD`).
+   - `ticker`, `name`, and `short`: the name without "Calculator".
+   - `question`: the question it answers, shown under its title.
+   - `summary` (one line), `description` (a short paragraph), and `example`: a
+     result from its starting numbers, to finish the sentence "For example: ...".
+   - `prompt` and `advice`: the starter prompt and the tips, for its notes page.
+   - `image` and `image_alt`: see "Preview pictures for X" below.
+3. Run `python3 build.py`.
+
+It then shows on the Calculators page, in the strip at the top of every
+calculator, on the home page and in the RSS feed, with a "new listing" notice
+and a page of notes at `/tools/<path>-about/`.
+
+`calculators/shared.js` holds what they have in common: reading numbers typed as
+1.2bn, $62k or 0.2 + 0.75, keeping the inputs in the page address, arrow-key
+nudges, the copy buttons and the footnotes. Change it once and every calculator
+gets it. The tech stack, costs and `plans` are also shared, at the top of
+`calculators.json`; a plan's `for` lists the paths it is about.
+
+Once a calculator is published, don't rename its folder or the ids of its input
+boxes. They are in the links people have saved and shared.
+
 ## Add a project
 
 1. Copy the last entry in `tools.json` and paste it at the end of the list.
@@ -19,9 +54,6 @@ for each, the latest updates and a short About section.
    - `name`, `summary` (one line), `description` (a short paragraph).
    - `link` and `link_label`: where people get the tool.
    - `code_link` (optional): where the code lives, shown as "Read the code".
-   - `question` (optional, for calculators): the question it answers, in
-     a few words, e.g. `"How long to get back to even?"`. It isn't shown on
-     the site at the moment.
    - `plans` (optional): what's next for it. See "Plan what's next" below.
    - `stack`: a list, one item per technology.
    - `build_cost` and `running_cost`: plain text, e.g. `"$4 in API credits"`.
@@ -30,7 +62,7 @@ for each, the latest updates and a short About section.
    - `ticker` (optional): the tool's symbol in the corporate actions feed,
      up to 4 capital letters, e.g. `"GURU"`. Without one, its initials are used.
    - `image` and `image_alt` (optional): the picture for the link preview
-     on X, e.g. `"/cards/reverse-dcf.png"`, and a sentence describing it.
+     on X, e.g. `"/cards/guru-trade-alerts-senate.png"`, and a sentence describing it.
      Without one, X shows a small card with no picture. See "Preview
      pictures for X" below.
 3. Run `python3 build.py`. It tells you in plain words if anything is missing.
@@ -40,7 +72,8 @@ listing" notice in the corporate actions feed all update from that one entry.
 
 ## Plan what's next
 
-Each project's `plans` in `tools.json` is its roadmap, one sentence per plan:
+Each project's `plans` is its roadmap, one sentence per plan. They're in
+`tools.json`, or in `calculators/calculators.json` for the calculators:
 
 ```json
 "plans": [
@@ -77,12 +110,14 @@ Add an entry at the top of `updates.json`, newest first:
 
 - `date`: the day it shipped (`YYYY-MM-DD`).
 - `tools`: a list of tool slugs from tools.json, or `["site"]` for the site
-  itself. One update can cover several tools.
+  itself. For a calculator, use its path plus `-about`, e.g. `"fee-drag-about"`,
+  or `"calculators"` for all of them. One update can cover several tools.
 - `action`: what kind of update it is:
   - `dividend`: a new feature.
   - `special-dividend`: a bigger one than usual.
   - `acquisition`: a new source of data.
   - `restatement`: a fix to something that was wrong.
+  - `merger`: separate tools become one project.
   - `spin-off`: something moves into its own repo.
   - `name-change`: a rename.
   - `guidance`: a change to the plan.
@@ -92,34 +127,7 @@ Add an entry at the top of `updates.json`, newest first:
   announcement, e.g. `"Terms were not disclosed. The Senate was not consulted."`
 
 Run `python3 build.py`; it tells you if a slug or action is wrong. New tools
-don't need an entry here: their "new listing" notice comes from tools.json.
-
-## Tools that are a web page
-
-Every tool gets its own repo in the Tiny-Investment-Tools organization. This
-repo holds only the site around them. If a new tool is a page that runs in
-the browser:
-
-1. Make a new repo for it and put the page in a `web/` folder (an
-   `index.html` plus any `.js` and `.css`).
-2. Add it to `APPS` in `build.py`: the page's path under `/tools/` and the
-   folder to check the repo out into, e.g. `"reverse-dcf": "reverse-dcf-calculator"`.
-3. Add a matching checkout step to `.github/workflows/deploy.yml`, and add
-   that folder to `.gitignore`.
-4. Set the tools.json `link` to `/tools/<path>/`, give the entry a different
-   `slug` (e.g. `<path>-about`), and set `code_link` to the new repo.
-
-The build copies the repo's `web/` folder to `/tools/<path>/`. The
-[Reverse DCF Calculator](https://github.com/Tiny-Investment-Tools/reverse-dcf-calculator)
-works this way. Copy the preview meta tags from its `web/index.html` into your
-page's `<head>` so links to it show a picture too.
-
-The site redeploys on every push to `main` here and every night, not when an
-app repo changes. To publish a change to an app sooner, run the "Publish site"
-workflow by hand from the Actions tab.
-
-To preview locally, clone each app repo into the folder `APPS` names for it,
-here in this repo (git ignores those folders), then build as usual.
+don't need an entry here: their "new listing" notice comes from their own entry.
 
 ## Preview pictures for X
 
@@ -131,7 +139,7 @@ corner, so the picture itself says what the tool is.
    `cards/<name>.html` and change the words. They share `cards/card.css`.
 2. Run `node cards/render.js <name>` (needs Playwright and Chromium). It
    saves `cards/<name>.png`, 1200x630 shown at double resolution.
-3. Set `image` to `/cards/<name>.png` and write `image_alt` in tools.json.
+3. Set `image` to `/cards/<name>.png` and write `image_alt` in its entry.
 
 Every PNG in `cards/` is published at `/cards/`. X keeps a copy of a card
 for about a week, so if you change a picture after posting, use a new file

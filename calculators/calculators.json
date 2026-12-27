@@ -1,0 +1,131 @@
+{
+  "date": "2026-12-12",
+  "ticker": "CALC",
+  "name": "Calculators",
+  "tagline": "Quick answers about stocks and your own money.",
+  "summary": "Quick answers about stocks and your own money, worked out in your browser as you type.",
+  "description": "Each one answers a single question and shows the working underneath. Change any number and the answer updates as you type. Every input goes in the page address, so you can save or share exactly what you ran.",
+  "stack": [
+    "Plain HTML, CSS and JavaScript (no framework, no libraries); all the maths runs in your browser",
+    "GitHub Pages for hosting"
+  ],
+  "build_cost": "$0 (built with a Claude subscription I already had)",
+  "running_cost": "$0 a month (no server, no data feed, no API; GitHub Pages hosting is free)",
+  "plans": [
+    {
+      "text": "Type a US ticker once and have both stock calculators filled in from the company's SEC filings, all but today's share price.",
+      "for": [
+        "reverse-dcf",
+        "expected-return"
+      ]
+    },
+    {
+      "text": "Add inflation and a one-off sales charge, so you can see the cost in today's money and compare funds with an entry fee.",
+      "for": [
+        "fee-drag"
+      ]
+    },
+    {
+      "text": "Replay your fall through real market history, so you see the fastest, slowest and typical recovery instead of one steady-rate guess.",
+      "for": [
+        "recovery"
+      ]
+    }
+  ],
+  "image": "/cards/calculators.png",
+  "image_alt": "Calculators from Tiny Investment Tools. Is this stock worth it? What growth is the market pricing in? What will this stock earn me a year? What happens to my money? What does a 1% fee really cost? How long to get back to even?",
+  "groups": [
+    {
+      "title": "Is this stock worth it?",
+      "calculators": [
+        {
+          "path": "reverse-dcf",
+          "date": "2026-12-12",
+          "ticker": "RDCF",
+          "name": "Reverse DCF Calculator",
+          "short": "Reverse DCF",
+          "question": "What growth is the market pricing in?",
+          "summary": "Type in a share price and free cash flow, and see how fast the market expects the company to grow.",
+          "example": "at 25 times free cash flow, the price assumes 8.6% growth a year for 10 years.",
+          "description": "A normal discounted cash flow model asks you to guess growth and gives you a value. This one runs backwards: it starts from today's share price and works out the yearly free cash flow growth that price assumes, for as many years as you choose, before the company settles into slow growth forever. It also shows how the answer moves if you change the discount rate or the long-run growth, and what the cash flow would have to be each year. Every input goes in the page address, so you can share exactly what you ran.",
+          "prompt": "Build me a reverse DCF calculator as a single static web page in plain HTML, CSS and JavaScript, with no libraries. Inputs: share price, shares outstanding (millions), net debt (millions, negative for net cash), last 12 months' free cash flow (millions), discount rate, number of high-growth years, and terminal growth rate. Enterprise value is price times shares plus net debt. Grow free cash flow at a constant rate g for the high-growth years, add a Gordon growth terminal value, discount everything at the discount rate, and use bisection between -99% and +1000% to find the g that makes the total equal enterprise value. Show the implied growth in one plain sentence, the free cash flow yield, the cash flow in the final year as a multiple of today's, and the share of value that comes from the terminal value. Add a 5 by 5 sensitivity table of implied growth (discount rate plus or minus 2 points, terminal growth plus or minus 1 point) and a year-by-year table. Recalculate on every keystroke, explain bad inputs in plain English (negative cash flow, discount rate not above terminal growth), and keep every input in the URL query string so a link reproduces the result.",
+          "advice": [
+            "Use free cash flow, not earnings. It's the cash a business can actually pay out, and it's what a DCF is meant to discount.",
+            "You don't need a maths library to run a DCF backwards. Value always rises with growth, so you can halve the range of possible growth rates until you land on the answer. Two hundred halvings take less than a millisecond.",
+            "Check how much of the value comes after the growth years. If it's over 70%, the answer depends mostly on your forever growth assumption, so look at the sensitivity table before you trust one number.",
+            "Keep the discount rate above the forever growth rate. If it isn't, the formula says the company is worth an infinite amount, so the page should say so in plain words instead of showing a nonsense number.",
+            "Put every input in the page address. People can share exactly what they ran, and you get bookmarks and the back button for free."
+          ],
+          "image": "/cards/reverse-dcf.png",
+          "image_alt": "Reverse DCF Calculator: what growth is the market pricing in? Example result: the price implies free cash flow grows 8.6% a year for 10 years, then 2.5% forever, with a table of implied growth by discount rate and long-run growth."
+        },
+        {
+          "path": "expected-return",
+          "date": "2026-12-13",
+          "ticker": "XRET",
+          "name": "Expected Return Calculator",
+          "short": "Expected Return",
+          "question": "What will this stock earn me a year?",
+          "summary": "Type in a price, earnings, growth and the P/E you expect when you sell, and see the yearly return you would earn.",
+          "example": "buy at 20 times earnings, grow 6% a year, sell at 15 times in 10 years, and you earn 5.4% a year.",
+          "description": "A share pays you in three ways: the dividends, the growth in earnings, and any change in the price the market puts on those earnings. Give the calculator your guess for each and it works out the exact yearly return, shows roughly how much comes from each part, and tells you the most you could pay today to earn the return you want. A table shows how the answer moves if growth or the selling P/E turn out differently. Every input goes in the page address, so you can share exactly what you ran.",
+          "prompt": "Build me an expected return calculator for a single stock as a static web page in plain HTML, CSS and JavaScript, with no libraries. Inputs: share price, earnings per share and dividend per share for the last 12 months, yearly earnings growth, years held (1 to 30), the P/E when I sell, and the return I want. Assume the dividend grows with earnings and is paid at the end of each year, and that I sell at the end at my P/E times the final year's earnings. Use bisection between -99% and +1000% to find the yearly return that makes those cash flows worth today's price. Show the answer in one plain sentence, a rough split into dividend yield plus earnings growth plus the yearly change in P/E (and say it doesn't add up exactly), and the most I could pay to earn my target return. Add a 5 by 5 table of returns (selling P/E from 60% to 140% of mine, growth plus or minus 4 points) and a year-by-year table of earnings and dividends. Recalculate on every keystroke, explain bad inputs in plain English (losses, zero P/E), and keep every input in the URL query string so a link reproduces the result.",
+          "advice": [
+            "Return comes from three places: the dividend yield, the growth in earnings, and the change in P/E. The first two you can reason about. The third is a guess about other people's mood, so test a lower selling P/E before you trust the answer.",
+            "Buying at a high P/E and assuming it stays there is the most common way to fool yourself. If today's P/E is well above the market's long-run average, try selling at the average and see what's left.",
+            "Flip the question round. Instead of asking what a stock will return, ask the most you could pay for the return you want. It turns a forecast into a price you can wait for.",
+            "The in-your-head sum (yield plus growth plus P/E change) is good enough to filter ideas. Use the exact answer for anything you act on: over long periods the gap adds up."
+          ],
+          "image": "/cards/expected-return.png",
+          "image_alt": "Expected Return Calculator: what will this stock earn me a year? Example result: buy at 20 times earnings, earnings grow 6% a year, sell at 15 times in 10 years, and you earn 5.4% a year, with a table of returns by growth and selling P/E."
+        }
+      ]
+    },
+    {
+      "title": "What happens to my money?",
+      "calculators": [
+        {
+          "path": "fee-drag",
+          "date": "2026-12-14",
+          "ticker": "DRAG",
+          "name": "Fee Drag Calculator",
+          "short": "Fee Drag",
+          "question": "What does a 1% fee really cost?",
+          "summary": "See how much a fund or adviser fee costs you over the years, including the growth you never get on the money it takes.",
+          "example": "10,000 plus 500 a month for 30 years at 7%: a 1% fee leaves you 116,527 less than a 0.05% one.",
+          "description": "Fees are quoted as a small percentage a year, so they look harmless. But they come out of your whole balance every year, and the money they take never gets to grow. Put in what you start with, what you add each month and two fees to compare, and the calculator shows what each fee takes, the growth that money would have earned, and how far apart you end up. With 10,000 to start, 500 a month and 7% a year, a 1% fee leaves you 116,527 less after 30 years than a 0.05% index fund. Every input goes in the page address, so you can share exactly what you ran.",
+          "prompt": "Build me a fee drag calculator as a single static web page in plain HTML, CSS and JavaScript, with no libraries. Inputs: starting amount, amount added each month, years (1 to 60), yearly return before fees, and two yearly fees to compare (fee A and fee B, as percentages). Simulate month by month: grow the balance by the monthly equivalent of the yearly return, take the monthly equivalent of the fee from the balance (so it adds up to the fee percentage over a year), then add the monthly amount. Run it three times: with fee A, fee B and no fee. Show in one plain sentence how much less the higher fee leaves you, as money, as a share of the lower-fee balance and as years of monthly additions. Add a table with columns for fee A, fee B and no fee showing what I put in, what I end with, the fees taken, the growth those fees would have earned, the total cost, and the yearly return after the fee. Add a year-by-year table (every 5 years for long spans). Recalculate on every keystroke, explain bad inputs in plain English, and keep every input in the URL query string so a link reproduces the result.",
+          "advice": [
+            "A fee's real cost has two parts: the money it takes, and the growth that money would have earned. Over 30 years at 7% a year, the second part is about as big as the first, which is why a 1% fee costs far more than 1% of your money.",
+            "Add up every layer. A fund's expense ratio, an adviser's fee and a platform fee all come out of the same balance, and 0.2% plus 0.75% plus 0.25% is a 1.2% fee.",
+            "Check your sums against a formula. With no monthly additions the answer must equal start × ((1 + return) × (1 − fee))^years exactly; if it doesn't, the loop has a bug.",
+            "Show the cost in a unit people feel. 'Nineteen years of your monthly savings' lands harder than '18% of your balance'."
+          ],
+          "image": "/cards/fee-drag.png",
+          "image_alt": "Fee Drag Calculator: what does a 1% fee really cost? Example: 10,000 to start plus 500 a month for 30 years at 7% a year ends at 537,455 with a 1% fee and 653,983 with a 0.05% fee. The 1% fee leaves you 116,527 less, 18% of what you'd have."
+        },
+        {
+          "path": "recovery",
+          "date": "2026-12-15",
+          "ticker": "BACK",
+          "name": "Drawdown Recovery Calculator",
+          "short": "Drawdown Recovery",
+          "question": "How long to get back to even?",
+          "summary": "Type in what an investment was worth at its high and what it's worth now, and see the gain you need to get back to even and how long it might take.",
+          "example": "down 40%, you need a 66.7% gain. At 7% a year that takes 7 years 7 months.",
+          "description": "Losses and gains aren't mirror images: after a 50% fall, what's left has to double just to get back where it was. Put in the old high and what it's worth now, and the calculator shows the gain you need, how long that takes at the return you expect, and roughly which month you'd be back. Add money each month to see how much sooner your balance recovers, or take money out to see why a crash early in retirement does so much damage. Put in inflation to count what your money buys. A table of famous falls, from the 1929 crash to Bitcoin, shows how long real recoveries took. Every input goes in the page address, so you can share exactly what you ran.",
+          "prompt": "Build me a drawdown recovery calculator as a single static web page in plain HTML, CSS and JavaScript, with no libraries. Inputs: what the investment was worth at its high, what it's worth now, the fall in percent (kept in step with the two amounts, whichever I change), the yearly return I expect from here, an amount I add or take out each month, and yearly inflation. The gain needed is the high divided by now, minus one. Simulate month by month for up to 100 years: grow the balance by the monthly equivalent of the yearly return, add or take out the monthly amount, and raise the old high by monthly inflation. Say in plain sentences the gain needed, how long it takes to get back with nothing added or taken out, the month and year that lands on, how much sooner or later the monthly amount makes it, and when the money runs out if it does. Add a table of common falls from 10% to 99% with the gain each needs and the time at my return, a year-by-year table with a small progress bar towards the old high, and a table of famous market falls with how long they really took. Accept amounts typed as 62,000, $62k or 1.2m. Recalculate on every keystroke, explain bad inputs in plain English, and keep every input in the URL query string so a link reproduces the result.",
+          "advice": [
+            "Show the gain, not just the loss. \"Down 40%\" sounds like it needs a 40% rise to undo; it needs 66.7%. Most people never do that sum until they're living it.",
+            "Let people type numbers the way they say them. Reading $62k, 1.2m and 62,000 takes about twenty lines of code and saves every visitor a moment of friction.",
+            "Put real history next to a steady-rate model. At 7% a year the maths says a 78% fall takes 22 years to undo; the Nasdaq took 12 and a half from its 2002 bottom. A model gives a tidy answer, history shows how wide the range is.",
+            "With money going in or out, \"back to even\" means two things: your balance back at the old high, and what you already had back at the old high. New money gets the balance there sooner without helping the old money at all, so show both.",
+            "Leave a few small surprises for people who poke around. They cost almost nothing to build, and they're what people remember and tell their friends about."
+          ],
+          "image": "/cards/recovery.png",
+          "image_alt": "Drawdown Recovery Calculator: how long to get back to even? A 50% fall needs a 100% gain. Table of falls, the gain each one needs, and the years it takes at 7% a year: 20% needs 25% (3 years 4 months), 50% needs 100% (10 years 3 months), 75% needs 300% (20 years 6 months)."
+        }
+      ]
+    }
+  ]
+}

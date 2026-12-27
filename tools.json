@@ -14,8 +14,7 @@
     "code_link": "https://github.com/Tiny-Investment-Tools/guru-trades",
     "plans": [
       {
-        "text": "US Senate trades, so you hear about both houses of Congress.",
-        "done": "2026-12-15"
+        "text": "A weekly round-up of the stocks members of Congress bought and sold most, so you see the pattern as well as each trade."
       }
     ],
     "stack": [

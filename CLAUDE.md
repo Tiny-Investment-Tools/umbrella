@@ -24,6 +24,14 @@ tool, the RSS feed and the X preview cards. The calculators live here too, in
 A calculator's address never changes, and nor do the names of its inputs in the
 page address: people have saved and shared links to their own numbers.
 
+## Always a next update
+
+What's next lists only what's still to come, never finished items. When you ship
+a planned update, think of a new one for that project and put it in the old
+one's place in `plans`, in the same change set. Pick something its users would
+want that can be built from the data and tools it already has, and check it
+isn't there already.
+
 ## Announce every update
 
 When a change to any tool or to the site is something its users would notice

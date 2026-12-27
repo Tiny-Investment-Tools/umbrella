@@ -14,8 +14,7 @@
   "running_cost": "$0 a month (no server; the SEC's data, GitHub Actions and GitHub Pages are all free)",
   "plans": [
     {
-      "text": "Type a US ticker once and have both stock calculators filled in from the company's SEC filings, all but today's share price.",
-      "done": "2026-12-27",
+      "text": "When you fill in a company, show how fast it has really grown over the last five years, so you can judge whether the growth you're assuming is realistic.",
       "for": [
         "reverse-dcf",
         "expected-return"

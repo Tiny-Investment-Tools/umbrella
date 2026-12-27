@@ -1,6 +1,14 @@
 [
   {
     "date": "2026-12-27",
+    "tools": ["guru-trade-alerts", "reverse-dcf-about", "expected-return-about"],
+    "action": "guidance",
+    "headline": "Three tools issue new guidance.",
+    "text": "Planned next: a weekly round-up of what Congress bought and sold most from Guru Trade Alerts, and a company's real growth over the last five years in Reverse DCF and Expected Return. From now on, when an update ships, the next one takes its place under What's next.",
+    "quip": "Management has discovered that finishing things creates more things."
+  },
+  {
+    "date": "2026-12-27",
     "tools": ["reverse-dcf-about", "expected-return-about"],
     "action": "acquisition",
     "headline": "The stock calculators acquire the SEC's filing cabinet.",

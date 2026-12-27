@@ -200,6 +200,10 @@
         $("co-picks").innerHTML = "";
         say("The SEC’s data doesn’t have usable recent figures for <b>" + clean(c.name) + "</b> (" + c.ticker + "). " +
           "Foreign companies file differently, and some US ones are missing. Type its numbers in.");
+        // Whatever is in the boxes belongs to something else.
+        picked = "";
+        Object.keys(opt.fill).concat(opt.price).forEach(function (id) { $(id).value = ""; });
+        opt.render();
         return;
       }
       var same = c.ticker === picked;

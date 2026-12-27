@@ -1,6 +1,14 @@
 [
   {
     "date": "2026-12-27",
+    "tools": ["guru-trade-alerts"],
+    "action": "guidance",
+    "headline": "Guidance revised: company insiders before Congress.",
+    "text": "Congress reports its trades weeks late, so the weekly round-up is on hold. Next for Guru Trade Alerts instead: alerts when a company's own bosses, directors or biggest shareholders buy its shares, which most report within a day or two.",
+    "quip": "Management has concluded that old news is old."
+  },
+  {
+    "date": "2026-12-27",
     "tools": ["guru-trade-alerts", "reverse-dcf-about", "expected-return-about"],
     "action": "guidance",
     "headline": "Three tools issue new guidance.",

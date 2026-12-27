@@ -141,10 +141,11 @@ def over(spans, start, end):
     return None
 
 
-def last_year(spans, end, before=1.0):
+def last_year(spans, end, before=1):
     """The total for the 12 months to end. In the middle of a financial year
     that's last year's total, plus this year so far, minus the same part of
-    last year. `before` divides last year's total, after a share split."""
+    last year. `before` is the share split since last year's total was
+    reported (see split_since_year_end)."""
     whole = over(spans, end - 364 * DAY, end)
     if whole is not None:
         return whole
@@ -152,12 +153,12 @@ def last_year(spans, end, before=1.0):
     for start, close in sorted(years, key=lambda k: k[1], reverse=True):
         so_far = over(spans, close + DAY, end)
         same_part = over(spans, start, start + (end - close) - DAY)
-        if so_far is not None and same_part is not None:
+        if so_far is not None and same_part is not None and before:
             return spans[start, close] / before + so_far - same_part
     return None
 
 
-def first(facts, tags, unit, end, before=1.0):
+def first(facts, tags, unit, end, before=1):
     for tag in tags:
         value = last_year(facts.spans(tag, unit), end, before)
         if value is not None:
@@ -167,20 +168,28 @@ def first(facts, tags, unit, end, before=1.0):
 
 def split_since_year_end(facts, end):
     """How many new shares each old one became since the last annual report: 2
-    after a 2-for-1 split, 1 with no split. A company restates last year's
-    share count after a split, so it shows as two answers for one period."""
+    after a 2-for-1 split, 1 with no split, None if it can't tell. After a
+    split, a company restates the same part of last year but not yet the whole
+    year, so the two share counts stop fitting."""
     for tag in DILUTED:
-        rows = [r for r in facts.rows(tag, "shares") if r[0] and end - 460 * DAY < r[1] < end - 270 * DAY and r[3] > 0]
-        periods = {}
-        for r in sorted(rows, key=lambda r: r[2]):
-            periods.setdefault((r[0], r[1]), []).append(r[3])
-        for values in periods.values():
-            ratio = values[-1] / values[0]
-            if ratio > 1.4 or ratio < 0.7:
+        spans = facts.spans(tag, "shares")
+        for start, close in spans:
+            if not (350 <= (close - start).days <= 380 and end - 372 * DAY < close < end) or not spans[start, close]:
+                continue
+            part = [k for k in spans if near(k[1], start + (end - close) - DAY) and k[0] >= start - 8 * DAY]
+            if part:
+                return split_ratio(spans[min(part)] / spans[start, close])
+    return 1
+
+
+def split_ratio(change):
+    if 0.72 < change < 1.4:
+        return 1  # new shares or buybacks, not a split
+    for n in (1.5, 2, 3, 4, 5, 6, 7, 8, 10, 12, 15, 20, 25, 30, 35, 40, 50):
+        for ratio in (n, 1 / n):
+            if close_to(change, ratio, 0.08):
                 return ratio
-        if periods:
-            return 1.0
-    return 1.0
+    return None
 
 
 def close_to(a, b, within=0.25):

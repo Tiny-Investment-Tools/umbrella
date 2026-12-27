@@ -54,9 +54,13 @@ figures come from SEC filings, through `calculators/companies.py`:
   refuses them without one. It goes only to the SEC.
 - Cash flow, earnings and dividends are for the last 12 months: the last full
   year, plus this year so far, minus the same part of last year.
-- When the filings don't give a clear answer, a figure is left empty and the
-  visitor is asked to type it in. Banks and insurers get no cash flow or debt.
-  Foreign companies that file a 20-F are left out.
+- Companies label the same figure in different ways, and some filings have slips
+  in them, so figures are checked against each other (debt against the interest
+  paid, say). When they don't fit or there's no clear answer, a figure is left
+  empty and the visitor is asked to type it in.
+- Banks and insurers get no cash flow or debt. Foreign companies that file a
+  20-F are left out, and so are companies with nothing recent in the SEC's data.
+  In December 2026 that included several big utilities, such as Duke Energy.
 - If a run finds far fewer companies than before, it fails and keeps the old file.
 
 To use the box in another calculator, put `<!-- company -->` in its `page.html`

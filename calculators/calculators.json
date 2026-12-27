@@ -7,13 +7,15 @@
   "description": "Each one answers a single question and shows the working underneath. Change any number and the answer updates as you type. Every input goes in the page address, so you can save or share exactly what you ran.",
   "stack": [
     "Plain HTML, CSS and JavaScript (no framework, no libraries); all the maths runs in your browser",
+    "For the two stock calculators, company figures from SEC filings (free public data), worked out every morning by a Python script on GitHub Actions",
     "GitHub Pages for hosting"
   ],
   "build_cost": "$0 (built with a Claude subscription I already had)",
-  "running_cost": "$0 a month (no server, no data feed, no API; GitHub Pages hosting is free)",
+  "running_cost": "$0 a month (no server; the SEC's data, GitHub Actions and GitHub Pages are all free)",
   "plans": [
     {
       "text": "Type a US ticker once and have both stock calculators filled in from the company's SEC filings, all but today's share price.",
+      "done": "2026-12-27",
       "for": [
         "reverse-dcf",
         "expected-return"

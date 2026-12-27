@@ -1,6 +1,14 @@
 [
   {
     "date": "2026-12-27",
+    "tools": ["reverse-dcf-about", "expected-return-about"],
+    "action": "acquisition",
+    "headline": "The stock calculators acquire the SEC's filing cabinet.",
+    "text": "Type a US ticker or company name in Reverse DCF or Expected Return, and its shares, net debt, free cash flow, earnings and dividend fill in from its latest SEC filings. You type today's share price. It covers about 4,100 companies and updates every morning. Where the filings don't give a clear figure, it asks you instead of guessing.",
+    "quip": "The target did not resist. It was public already."
+  },
+  {
+    "date": "2026-12-27",
     "tools": ["calculators"],
     "action": "merger",
     "headline": "Four calculators merge into one project.",

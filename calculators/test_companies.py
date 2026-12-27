@@ -110,11 +110,46 @@ class Figures(unittest.TestCase):
         f.years("EarningsPerShareDiluted", "USD/shares", 40, 35, 30)
         self.assertIsNone(f.row()["eps"])
 
-    def test_a_share_count_in_the_wrong_units_is_left_out(self):
+    def test_a_company_already_restated_for_its_split(self):
+        # The annual report came after the split, so its total is right.
         f = ordinary()
+        f.add("WeightedAverageNumberOfDilutedSharesOutstanding", "shares", 20 * M, "2025-09-30", "2025-01-01",
+              filed="2025-11-01")
+        self.assertEqual(f.row()["eps"], 4.5)
+
+    def test_share_counts_typed_in_millions(self):
+        f = ordinary()
+        del f.dei["EntityCommonStockSharesOutstanding"]
         f.gaap["WeightedAverageNumberOfDilutedSharesOutstanding"]["units"]["shares"] = []
-        f.years("WeightedAverageNumberOfDilutedSharesOutstanding", "shares", 200, 200, 200)  # "in millions"
+        f.years("WeightedAverageNumberOfDilutedSharesOutstanding", "shares", 200, 200, 200)
+        self.assertEqual(f.row()["shares"], 200)
+
+    def test_a_share_count_that_fits_nothing_is_left_out(self):
+        f = ordinary()
+        f.dei["EntityCommonStockSharesOutstanding"]["units"]["shares"] = []
+        f.add("EntityCommonStockSharesOutstanding", "shares", 20 * M, "2026-10-28", dei=True)
+        f.gaap["WeightedAverageNumberOfDilutedSharesOutstanding"]["units"]["shares"] = []
+        f.years("WeightedAverageNumberOfDilutedSharesOutstanding", "shares", 30 * M, 30 * M, 30 * M)
         self.assertIsNone(f.row()["shares"])
+
+    def test_earnings_only_given_for_each_class_of_share(self):
+        f = ordinary()
+        del f.gaap["EarningsPerShareDiluted"]
+        self.assertEqual(f.row()["eps"], 4.55)  # profit of 900 over 198 shares
+
+    def test_a_whole_year_filed_as_its_last_quarter(self):
+        f = ordinary().add("EarningsPerShareDiluted", "USD/shares", 4.0, "2025-12-31", "2025-10-01")
+        self.assertEqual(f.row()["eps"], 4.5)
+
+    def test_a_figure_that_changed_its_name(self):
+        new, old = "NetCashProvidedByUsedInOperatingActivitiesContinuingOperations", "NetCashProvidedByUsedInOperatingActivities"
+        def renamed(same_nine):
+            f = ordinary()
+            f.gaap[old]["units"]["USD"] = [r for r in f.gaap[old]["units"]["USD"] if r["end"] != "2026-09-30"]
+            f.add(new, "USD", 900 * M, "2026-09-30", "2026-01-01")
+            return f.add(new, "USD", same_nine * M, "2025-09-30", "2025-01-01").row()["fcf"]
+        self.assertEqual(renamed(700), 970)
+        self.assertIsNone(renamed(600))  # not the same figure after all
 
     def test_two_classes_with_no_total_on_the_front_page(self):
         f = ordinary()
@@ -130,6 +165,23 @@ class Figures(unittest.TestCase):
         f = ordinary()
         del f.gaap["CommonStockDividendsPerShareDeclared"]
         self.assertEqual(f.row()["dividend"], 1.16)  # 230 / 198
+        # Unless some of it could be for preferred shares, or it's far more
+        # than the company earns.
+        self.assertIsNone(f.add("PreferredStockSharesOutstanding", "shares", 5, "2026-09-30").row()["dividend"])
+        f = ordinary()
+        del f.gaap["CommonStockDividendsPerShareDeclared"], f.gaap["PaymentsOfDividends"]
+        self.assertIsNone(f.years("PaymentsOfDividends", "USD", 5000 * M, 0, 0).row()["dividend"])
+
+    def test_the_latest_quarter_settles_a_dividend(self):
+        f = ordinary()
+        del f.gaap["PaymentsOfDividends"]
+        f.years("PaymentsOfDividends", "USD", 400 * M, 360 * M, 300 * M)  # twice what was declared
+        self.assertIsNone(f.row()["dividend"])
+        self.assertEqual(f.add("CommonStockDividendsPerShareDeclared", "USD/shares", 0.3, "2026-09-30", "2026-07-01").row()["dividend"], 1.15)
+
+    def test_an_oil_company_adds_its_drilling(self):
+        f = ordinary().years("PaymentsToExploreAndDevelopOilAndGasProperties", "USD", 500 * M, 450 * M, 400 * M)
+        self.assertEqual(f.row()["fcf"], 420)  # 1200 - 230 - 550
 
     def test_capex_under_another_name_is_not_guessed(self):
         f = ordinary()
@@ -147,7 +199,17 @@ class Figures(unittest.TestCase):
         self.assertEqual(debt(CommercialPaper=50), 750)
         self.assertEqual(debt(DebtCurrent=180, CommercialPaper=80), 780)  # already counts the paper
         self.assertEqual(debt(both, LongTermDebt=1000), 700)
+        self.assertEqual(debt(both, LongTermNotesAndLoans=900, NotesPayableCurrent=100), 700)
+        self.assertEqual(debt(both, ConvertibleNotesPayableNoncurrent=400), 100)
+        self.assertIsNone(debt(both, NotesPayable=400))  # no interest to tell what this is
         self.assertEqual(debt(both), -300)  # no debt, no interest
+        # It has repaid some, so there's debt we can't see.
+        f = ordinary().years("RepaymentsOfDebtMaturingInMoreThanThreeMonths", "USD", 90 * M, 90 * M, 90 * M)
+        for tag in both:
+            del f.gaap[tag]
+        self.assertIsNone(f.row()["netDebt"])
+        # Far more interest than this debt would cost.
+        self.assertIsNone(ordinary().years("InterestExpense", "USD", 300 * M, 200 * M, 200 * M).row()["netDebt"])
         # Interest, but no debt under a name we know: say nothing.
         f = ordinary()
         for tag in both:
@@ -162,6 +224,8 @@ class Figures(unittest.TestCase):
         self.assertEqual((insurer["kind"], insurer["fcf"]), ("insurer", None))
         # A small deposit or insurance arm doesn't make a company one.
         self.assertEqual(ordinary().sheet(Deposits=100).row()["kind"], "")
+        self.assertEqual(ordinary().sheet(LiabilityForFuturePolicyBenefits=1300).row()["kind"], "")
+        self.assertEqual(ordinary().sheet(LiabilityForFuturePolicyBenefits=1300, PolicyholderContractDeposits=900).row()["kind"], "insurer")
 
     def test_foreign_and_silent_companies_are_skipped(self):
         self.assertIsNone(ordinary(form="20-F").row())
@@ -197,6 +261,16 @@ class File(unittest.TestCase):
         got = self.build([[1, "Berkshire", "BRK-B", "NYSE"], [1, "Berkshire", "BRK-A", "NYSE"]], c1=f)
         self.assertEqual(got["BRK-B"]["shares"], got["BRK-A"]["shares"] * 1500)
         self.assertEqual((got["BRK-B"]["eps"], got["BRK-A"]["eps"]), (0.003, 4.5))
+
+    def test_a_company_that_moved_under_a_new_parent(self):
+        # Its new number has this year's reports, the old one last year's.
+        new, old = ordinary(), ordinary()
+        for tags in (new.gaap, new.dei):
+            for tag in tags.values():
+                for rows in tag["units"].values():
+                    rows[:] = [r for r in rows if r["end"] >= "2026"]
+        got = self.build([[2115436, "Exxon", "XOM", "NYSE"]], c2115436=new, c34088=old)
+        self.assertEqual((got["XOM"]["eps"], got["XOM"]["fcf"]), (4.5, 970))
 
     def test_names(self):
         for name, want in [("APPLE INC.", "Apple Inc."), ("BANK OF AMERICA CORP /DE/", "Bank of America Corp"),

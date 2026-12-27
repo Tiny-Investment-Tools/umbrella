@@ -222,7 +222,7 @@
         var c = matches(box.value)[0];
         if (c) pick(c);
         else say("Nothing found for “" + clean(box.value.trim()) + "”. This covers companies on the NYSE, Nasdaq and Cboe that file US " +
-          "annual and quarterly reports. Foreign companies and funds file differently, so type their numbers in.");
+          "annual and quarterly reports. Foreign companies and funds file differently, and the SEC’s data has gaps, so type the numbers in.");
       });
     });
     root.addEventListener("click", function (ev) {

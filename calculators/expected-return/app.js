@@ -244,6 +244,11 @@
   TIT.wire();
   boxes.load();
   render();
+  TIT.company({
+    fill: { e: "eps", d: "dividend" }, price: "p", render: render,
+    names: { eps: "earnings per share", dividend: "the dividend" },
+    other: { name: "Reverse DCF", url: "../reverse-dcf/" }
+  });
 
   // For tests.
   window.expectedReturn = { flows: flows, presentValue: presentValue, expectedReturn: expectedReturn };

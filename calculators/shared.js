@@ -5,6 +5,7 @@
 //   TIT.parse("0.2 + 0.75")      -> 0.95      (fees add up)
 //   TIT.boxes(ids, units)       read the boxes; keep them in the page address
 //   TIT.nudge(form, steps, opt)  arrow keys nudge numbers in a form
+//   TIT.company(opt)             fill the boxes in from a US company's SEC filings
 //   TIT.notes(list)              footnotes under an answer, marked once found
 //   TIT.found(key)               remember a footnote was found, show the count
 //   TIT.word(text, words)        a reply when someone types a word, not a number
@@ -86,16 +87,171 @@
       save: function () {
         var q = new URLSearchParams();
         ids.forEach(function (k) { if ($(k).value.trim() !== "") q.set(k, $(k).value.trim()); });
+        if (picked) q.set("co", picked);
         history.replaceState(null, "", "?" + q.toString());
       },
       load: function () {
         var q = new URLSearchParams(location.search);
+        asked = q;
+        if ($("co") && /^[a-z0-9.-]{1,10}$/i.test(q.get("co") || "")) picked = q.get("co").toUpperCase();
         ids.forEach(function (k) {
           var x = q.get(k);
           if (x !== null && x !== "" && isFinite(parse(x, units[k]))) $(k).value = x;
         });
       }
     };
+  }
+
+  // -------------------------------------------- figures from SEC filings
+
+  var picked = ""; // the ticker the boxes were filled in from, kept in the address as co
+  var asked = new URLSearchParams(); // the address the page was opened with
+
+  // The company box above the inputs, if the site has the figures (they come
+  // from companies.py). opt.fill maps an input's id to a column, opt.price is
+  // the price's id (never filled in: filings don't have it), opt.names says
+  // what each column is called in a sentence, opt.other is the calculator to
+  // carry the company on to, and opt.render works the answer out again.
+  function company(opt) {
+    var box = $("co"), root = box && box.closest(".company");
+    if (!root) return;
+    var list = null, loading = null;
+
+    function load() {
+      loading = loading || fetch(root.getAttribute("data-src")).then(function (r) {
+        if (!r.ok) throw new Error(r.status);
+        return r.json();
+      }).then(function (d) {
+        list = d.companies.map(function (row) {
+          var c = {};
+          d.columns.forEach(function (name, i) { c[name] = row[i]; });
+          c.words = " " + c.name.toLowerCase().replace(/[^a-z0-9& ]/g, "");
+          return c;
+        });
+      }).catch(function () {
+        loading = null;
+        say("The company figures didn’t load. Try again, or type the numbers in.");
+      });
+      return loading;
+    }
+
+    function say(html) { $("co-said").innerHTML = html; }
+
+    function clean(s) { var p = document.createElement("p"); p.textContent = s; return p.innerHTML; }
+
+    // The ticker typed, then tickers and names that start with it.
+    function matches(text) {
+      var t = text.trim().toUpperCase().replace(".", "-"), w = " " + text.trim().toLowerCase().replace(/[^a-z0-9& ]/g, "");
+      if (!t || !list) return [];
+      var exact = [], tick = [], name = [];
+      list.forEach(function (c) {
+        if (c.ticker === t) exact.push(c);
+        else if (c.ticker.indexOf(t) === 0) tick.push(c);
+        else if (w.length > 2 && c.words.indexOf(w) >= 0) name.push(c);
+      });
+      var first = function (a, b) { return a.words.indexOf(w) - b.words.indexOf(w) || a.name.length - b.name.length; };
+      return exact.concat(w.length > 4 ? name.sort(first).concat(tick) : tick.concat(name.sort(first))).slice(0, 6);
+    }
+
+    function suggest() {
+      $("co-picks").innerHTML = matches(box.value).map(function (c) {
+        return '<button type="button" class="as-link" data-co="' + c.ticker + '">' + clean(c.name) + "</button> (" + c.ticker + ")";
+      }).join(" &middot; ");
+    }
+
+    function date(iso) {
+      return new Date(iso + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+    }
+
+    // Say where the numbers came from, and what's left to type.
+    function describe(c) {
+      var about = "<b>" + clean(c.name) + "</b> (" + c.ticker + "), 12 months to " + date(c.end) + ", from its " +
+        '<a href="https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=' + encodeURIComponent(c.ticker) +
+        '&type=10-">SEC filings</a>.';
+      var missing = Object.keys(opt.fill).filter(function (id) { return c[opt.fill[id]] === null; })
+        .map(function (id) { return opt.names[opt.fill[id]]; });
+      if ((c.kind === "bank" || c.kind === "insurer") && opt.kinds) {
+        about += " It’s " + (c.kind === "bank" ? "a bank" : "an insurer") + ", and " + opt.kinds;
+      } else if (missing.length) {
+        about += " Its filings don’t give a clear figure for " + missing.join(" or ") + ", so type that in.";
+      }
+      if (c.kind === "class") about += " It has more than one class of shares, so check the figures fit the one you mean.";
+      if ($(opt.price).value.trim() === "") about += " <b>Now type today’s share price.</b>";
+      say(about + ' <a id="co-other" href="' + opt.other.url + '">Open it in ' + opt.other.name + "</a>.");
+      carry();
+    }
+
+    function carry() {
+      var a = $("co-other");
+      if (!a) return;
+      var q = new URLSearchParams({ co: picked });
+      if (isFinite(parse($(opt.price).value))) q.set("p", $(opt.price).value.trim());
+      a.href = opt.other.url + "?" + q.toString();
+    }
+
+    function typed(x) { return x === null ? "" : x.toLocaleString("en-US", { maximumFractionDigits: 3 }); }
+
+    function find(ticker) { return list && list.filter(function (c) { return c.ticker === ticker; })[0]; }
+
+    // Fill in the boxes. The old price belonged to something else, so clear it.
+    function pick(c) {
+      var same = c.ticker === picked;
+      picked = c.ticker;
+      Object.keys(opt.fill).forEach(function (id) {
+        $(id).value = typed(c[opt.fill[id]]);
+      });
+      if (!same) $(opt.price).value = "";
+      box.value = c.ticker;
+      $("co-picks").innerHTML = "";
+      opt.render();
+      describe(c);
+      $(opt.price).focus();
+    }
+
+    root.addEventListener("input", function (ev) {
+      ev.stopPropagation(); // the answer doesn't change while you look for a company
+      say("");
+      load().then(suggest);
+    });
+    box.addEventListener("focus", load);
+    box.addEventListener("keydown", function (ev) {
+      if (ev.key !== "Enter") return;
+      ev.preventDefault();
+      load().then(function () {
+        if (!list || !box.value.trim()) return;
+        var c = matches(box.value)[0];
+        if (c) pick(c);
+        else say("Nothing found for “" + clean(box.value.trim()) + "”. This covers companies on the NYSE, Nasdaq and Cboe that file US " +
+          "annual and quarterly reports. Foreign companies and funds file differently, so type their numbers in.");
+      });
+    });
+    root.addEventListener("click", function (ev) {
+      var b = ev.target.closest("button[data-co]");
+      if (b) pick(find(b.getAttribute("data-co")));
+    });
+    $("inputs").addEventListener("input", carry);
+
+    // Opened from a link with a company in it: keep the numbers in the link,
+    // and fill in the ones it doesn't have. They're blank until then, so the
+    // example's numbers never pass for the company's.
+    if (!picked) return;
+    var blank = Object.keys(opt.fill).concat(opt.price).filter(function (id) { return !asked.has(id); });
+    box.value = picked;
+    blank.forEach(function (id) { $(id).value = ""; });
+    if (blank.length) opt.render();
+    load().then(function () {
+      if (!list) return;
+      var c = find(picked);
+      if (!c) {
+        picked = box.value = "";
+        blank.forEach(function (id) { $(id).value = $(id).defaultValue; });
+        opt.render();
+        return;
+      }
+      blank.forEach(function (id) { if (opt.fill[id]) $(id).value = typed(c[opt.fill[id]]); });
+      opt.render();
+      describe(c);
+    });
   }
 
   // Arrow keys nudge the number in a box: Shift for 10 times the step, Alt
@@ -239,6 +395,6 @@
     epigraph("epigraph");
   }
 
-  window.TIT = { $: $, num: num, minus: minus, trim: trim, parse: parse, symbolIn: symbolIn, boxes: boxes, nudge: nudge,
+  window.TIT = { $: $, num: num, minus: minus, trim: trim, parse: parse, symbolIn: symbolIn, boxes: boxes, nudge: nudge, company: company,
                  notes: notes, counter: counter, found: found, word: word, WORDS: WORDS, wire: wire };
 })();

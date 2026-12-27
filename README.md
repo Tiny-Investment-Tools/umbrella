@@ -41,6 +41,28 @@ gets it. The tech stack, costs and `plans` are also shared, at the top of
 Once a calculator is published, don't rename its folder or the ids of its input
 boxes. They are in the links people have saved and shared.
 
+## Company figures for the stock calculators
+
+Reverse DCF and Expected Return can fill themselves in for a US company. The
+figures come from SEC filings, through `calculators/companies.py`:
+
+- The "Refresh company figures" workflow runs it every morning and commits the
+  result as `calculators/companies.json`, one company a line. The site picks it
+  up at its next build. Without that file, the calculators leave the box out.
+- It needs a repository secret named `SEC_CONTACT_EMAIL` (**Settings → Secrets
+  and variables → Actions**): the SEC asks scripts to give a contact email and
+  refuses them without one. It goes only to the SEC.
+- Cash flow, earnings and dividends are for the last 12 months: the last full
+  year, plus this year so far, minus the same part of last year.
+- When the filings don't give a clear answer, a figure is left empty and the
+  visitor is asked to type it in. Banks and insurers get no cash flow or debt.
+  Foreign companies that file a 20-F are left out.
+- If a run finds far fewer companies than before, it fails and keeps the old file.
+
+To use the box in another calculator, put `<!-- company -->` in its `page.html`
+and call `TIT.company` in its `app.js`. Run the tests with
+`python3 calculators/test_companies.py`.
+
 ## Add a project
 
 1. Copy the last entry in `tools.json` and paste it at the end of the list.

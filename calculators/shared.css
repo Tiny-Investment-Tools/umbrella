@@ -18,6 +18,11 @@ table.inputs input[type="text"] {
 }
 table.inputs input:focus, button:focus-visible { outline: 2px solid #00e; outline-offset: 1px; }
 .live { color: #555; }
+.company { border: 1px solid #000; padding: 0.5em 0.6em; margin-bottom: 0.6em; }
+.company p { margin: 0; }
+.company input { font: inherit; width: 9em; padding: 0.12em 0.35em; border: 1px solid #888; border-radius: 0; background: #fff; color: #000; }
+.company input:focus { outline: 2px solid #00e; outline-offset: 1px; }
+#co-picks:not(:empty), #co-said:not(:empty) { margin-top: 0.4em; }
 
 table.inputs th { width: 14em; font-weight: normal; border-bottom: 1px solid #ccc; }
 .answer { font-size: 1.25em; margin: 0.6em 0; }
@@ -65,7 +70,7 @@ table.grid td:hover button.as-link { text-decoration: underline; }
 
 /* A clean sheet to print, or hand to whoever needs to see it. */
 @media print {
-  .crumbs, .calcs, .actions, .tip, .nav, #found, footer p:first-child { display: none; }
+  .crumbs, .calcs, .company, .actions, .tip, .nav, #found, footer p:first-child { display: none; }
   table.inputs input { border: 0; padding: 0; text-align: left; }
   .note.fresh { animation: none; }
   button.as-link { color: #000; text-decoration: none; }

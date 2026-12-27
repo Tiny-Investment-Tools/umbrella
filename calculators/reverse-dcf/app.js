@@ -208,6 +208,12 @@
   TIT.wire();
   boxes.load();
   render();
+  TIT.company({
+    fill: { s: "shares", d: "netDebt", f: "fcf" }, price: "p", render: render,
+    names: { shares: "the number of shares", netDebt: "net debt", fcf: "free cash flow" },
+    kinds: "free cash flow and debt don’t mean much there. Try Expected Return instead.",
+    other: { name: "Expected Return", url: "../expected-return/" }
+  });
 
   // For tests.
   window.reverseDcf = { value: value, impliedGrowth: impliedGrowth };

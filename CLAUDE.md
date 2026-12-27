@@ -10,7 +10,9 @@ tool, the RSS feed and the X preview cards. The calculators live here too, in
   data to refresh) goes in `calculators/<path>/` in this repo. Follow "Add a
   calculator" in README.md. Work on the calculators as a set: put anything more
   than one of them needs in `calculators/shared.js` or `shared.css`, and when a
-  change makes sense for all of them, make it to all of them.
+  change makes sense for all of them, make it to all of them. The one scheduled
+  job here is `calculators/companies.py`, which makes the company figures the
+  stock calculators fill in. Never guess a figure there: leave it empty.
 - **A project that runs on its own** (a bot, a scheduled job, a data feed, a
   server), like Guru Trade Alerts or the Japanese stock screener, gets its own
   repo in the Tiny-Investment-Tools GitHub organization. If the repo doesn't

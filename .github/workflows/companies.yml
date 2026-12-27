@@ -1,0 +1,48 @@
+name: Refresh company figures
+
+# Works out the figures the stock calculators fill in, from SEC filings, and
+# commits them as calculators/companies.json. See calculators/companies.py.
+# Needs the SEC_CONTACT_EMAIL repository secret; without it, it does nothing.
+
+on:
+  schedule:
+    # 11:15 UTC, a few hours after the SEC rebuilds its files (about 3am in New
+    # York) and well before the site's own nightly build. Free on a public repo.
+    - cron: "15 11 * * *"
+  workflow_dispatch:
+  push:
+    paths:
+      - calculators/companies.py
+      - .github/workflows/companies.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: companies
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Test the script
+        run: python calculators/test_companies.py
+      - name: Work out the figures
+        env:
+          SEC_CONTACT_EMAIL: ${{ secrets.SEC_CONTACT_EMAIL }}
+        run: python calculators/companies.py
+      - name: Save them
+        run: |
+          git add calculators/companies.json 2>/dev/null || exit 0
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Refresh company figures"
+          git pull --rebase --quiet origin "$GITHUB_REF_NAME"
+          git push origin "HEAD:$GITHUB_REF_NAME"

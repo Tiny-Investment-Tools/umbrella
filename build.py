@@ -28,6 +28,7 @@ SCREENER_DATA = ["screener.json", "fields.json", "meta.json"]
 # describes them, shared.js and shared.css are what they have in common, and
 # each one's own page is in calculators/<path>/, published at /tools/<path>/.
 CALCULATORS = os.path.join(HERE, "calculators")
+COMPANIES = os.path.join(CALCULATORS, "companies.json")  # made every night by companies.py
 # Guru Trade Alerts has no page to copy, but its history says when the bot last
 # spotted a new report, for the live board on the home page. It needs the full
 # git history, not a shallow clone.
@@ -745,7 +746,7 @@ def calculator_page(site, project, calculators, t):
     """/tools/<path>/: the calculator itself, around its own page.html."""
     folder = os.path.join(CALCULATORS, t["path"])
     with open(os.path.join(folder, "page.html")) as f:
-        content = f.read().strip()
+        content = f.read().strip().replace("<!-- company -->\n", company_box())
     tabs = " ".join(
         f'<b aria-current="page">{e(c["short"])}</b>' if c is t
         else f'<a href="../{e(c["path"])}/index.html">{e(c["short"])}</a>' for c in calculators)
@@ -769,6 +770,19 @@ def calculator_page(site, project, calculators, t):
                 image_alt=t.get("image_alt", ""), css=css, js=js)
 
 
+def company_box():
+    """The box that fills a calculator in from a company's SEC filings, for a
+    page.html that asks for it. Nothing until companies.py has made its file."""
+    if not os.path.isfile(COMPANIES):
+        return ""
+    return f"""<div class="company" data-src="../../calculators/{versioned("companies.json")}">
+<p><label for="co">Fill in a US company:</label> <input id="co" type="text" placeholder="AAPL or Apple" autocapitalize="off" spellcheck="false"> <span class="small">then press Enter or pick one</span></p>
+<p id="co-picks" class="small"></p>
+<p id="co-said" class="small" role="status"></p>
+</div>
+"""
+
+
 def versioned(name, folder=""):
     """app.js?v=<hash of the file>, so browsers fetch it again when it changes."""
     with open(os.path.join(CALCULATORS, folder, name), "rb") as f:
@@ -777,7 +791,10 @@ def versioned(name, folder=""):
 
 def write_calculators(site, project, calculators, notes):
     write("calculators/index.html", calculators_page(site, project, calculators, notes))
-    for name in ("shared.js", "shared.css"):
+    for name in ("shared.js", "shared.css", "companies.json"):
+        if not os.path.isfile(os.path.join(CALCULATORS, name)):
+            print("Left the company box off the stock calculators: no calculators/companies.json yet")
+            continue
         shutil.copy(os.path.join(CALCULATORS, name), os.path.join(OUT, "calculators", name))
     for i, t in enumerate(calculators):
         write(f"tools/{t['slug']}/index.html", tool_page(site, calculators, i, notes, project))

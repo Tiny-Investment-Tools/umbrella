@@ -2,6 +2,14 @@
   {
     "date": "2026-12-27",
     "tools": ["guru-trade-alerts"],
+    "action": "special-dividend",
+    "headline": "Now you hear when the boss buys.",
+    "text": "Guru Trade Alerts now tells you when a company's CEO, finance chief, chairman or president buys $250,000 or more of its shares, when three or more insiders buy within ten days, or when one very large investor buys $10 million or more. They have two business days to report it; Congress gets 45 days.",
+    "quip": "Management is buying. Management declined to say why, but kept the receipt."
+  },
+  {
+    "date": "2026-12-27",
+    "tools": ["guru-trade-alerts"],
     "action": "guidance",
     "headline": "Guidance revised: company insiders before Congress.",
     "text": "Congress reports its trades weeks late, so the weekly round-up is on hold. Next for Guru Trade Alerts instead: alerts when a company's own bosses, directors or biggest shareholders buy its shares, which most report within a day or two.",

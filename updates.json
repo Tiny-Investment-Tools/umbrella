@@ -1,5 +1,13 @@
 [
   {
+    "date": "2026-12-28",
+    "tools": ["guru-trade-alerts"],
+    "action": "restatement",
+    "headline": "The first insider alert is restated.",
+    "text": "Our first insider alert, on Under Armour, counted $6.1 million of shares bought back in May and only reported now. The recent buying was $23.3 million, not $29.4 million. Alerts now leave out purchases reported more than a week late, count each class of shares separately, and say in business days how long the report took.",
+    "quip": "Management regrets the error and notes it was public within one business day."
+  },
+  {
     "date": "2026-12-27",
     "tools": ["guru-trade-alerts"],
     "action": "special-dividend",

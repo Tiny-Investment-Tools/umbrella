@@ -1,5 +1,13 @@
 [
   {
+    "date": "2027-01-02",
+    "tools": ["guru-trade-alerts"],
+    "action": "dividend",
+    "headline": "Insider alerts now show who was selling.",
+    "text": "When a company insider makes a big purchase and other insiders there sell a lot within three days, the alert now says so. If the sale is reported later, a follow-up is sent. It comes after our Borr Drilling alert of 30 December: one director bought $18.2 million, and a company closely linked to another director sold $54.6 million the same day.",
+    "quip": "For every buyer there is a seller. Management has now met both."
+  },
+  {
     "date": "2026-12-28",
     "tools": ["guru-trade-alerts"],
     "action": "restatement",
